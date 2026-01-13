@@ -6,7 +6,7 @@ namespace FirebaseWorkout
     public partial class App : Application
     {
         private Page _page;
-		public User? CurrentUser { get; set; } = null;
+		public AppUser? CurrentUser { get; set; } = null;
 
 		public App(SignInView view)
         {

@@ -6,9 +6,8 @@ using System.Threading.Tasks;
 
 namespace FirebaseWorkout.Service
 {
-	public interface IDatabaseAccessService
+	public interface IAuthService
 	{
 		Task<object> SignIn(string email, string password);
-		
 	}
 }

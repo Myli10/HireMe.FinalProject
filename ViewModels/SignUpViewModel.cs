@@ -1,6 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Firebase.Auth;
+using FirebaseWorkout.Model;
+using FirebaseWorkout.Service;
 using FirebaseWorkout.Views;
 using System;
 using System.Collections.Generic;
@@ -12,8 +14,11 @@ namespace FirebaseWorkout.ViewModels
 {
 	public partial class SignUpViewModel:ObservableObject
 	{
-		private readonly FirebaseAuthClient _authClient;
+		private readonly IDBAccessService _dbService;
 		public INavigation Navigation { get; set; }
+
+		[ObservableProperty]
+		private bool _isBusy;
 
 		[ObservableProperty]
 		private string _email;
@@ -24,26 +29,43 @@ namespace FirebaseWorkout.ViewModels
 		[ObservableProperty]
 		private string _password;
 
-		public SignUpViewModel(FirebaseAuthClient client) 
+		public SignUpViewModel(IDBAccessService dbService) 
 		{
-			_authClient = client;
+			_isBusy = false;
+			_dbService = dbService;
 		}
 
 		[RelayCommand]
 		private async Task SignUp()
-		{	
-			await _authClient.CreateUserWithEmailAndPasswordAsync(Email, Password, Username);
+		{
+			IsBusy = true;
+			string? userId = await _dbService.CreateUserAuth(Email!, Password!);
+			
+			if (userId != null) //Create Auth Success
+			{
+				IsBusy = false;
+				//Log.Debug(TAG, $"Firebase Create User Auth success: {Email}");
+				//Create User Data in Realtime DB
+
+				//Set CurrentUser
+				(App.Current as App)!.CurrentUser = new AppUser()
+				{
+					Id = userId,
+					FirstName = "TmpUser",
+					UserEmail = Email
+				};
+
+				Application.Current!.Windows[0].Page = new AppShell();
+			}
+			else
+			{
+				IsBusy = false;
+				//Toast.MakeText(this, "SignIn Process failed", ToastLength.Short).Show();
+			}
 
 			//await Navigation!.PopAsync();
-			//Set CurrentUser
-			(App.Current as App)!.CurrentUser = new Model.User()
-			{
-				Id = _authClient.User.Info.Uid,
-				FirstName = _authClient.User.Info.DisplayName,
-				UserEmail = _authClient.User.Info.Email
-			};
 
-			Application.Current!.Windows[0].Page = new AppShell();
+			
 		}		
 	}
 }

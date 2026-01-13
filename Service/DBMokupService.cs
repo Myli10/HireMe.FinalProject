@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace FirebaseWorkout.Service
 {
-	public class DBMokupAccess
+	public class DBMokupService
 	{
 	}
 }

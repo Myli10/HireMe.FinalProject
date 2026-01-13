@@ -4,17 +4,45 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     Title="SignInView">
-    <VerticalStackLayout Margin="20">
-        <Label Text="{Binding Name}" />
-        <Entry Placeholder="Email" Text="{Binding Email}" />
-        <Entry
-            IsPassword="True"
-            Placeholder="Password"
-            Text="{Binding Password}" />
-        <Button Command="{Binding SignInCommand}" Text="SignIn" />
-        <Button
-            Margin="0,10,0,0"
-            Command="{Binding NavigateToSignUpCommand}"
-            Text="Go to SignUp" />
-    </VerticalStackLayout>
+
+    <Grid>
+        <VerticalStackLayout Margin="20">
+            <Label Text="{Binding Name}" />
+            <Entry Placeholder="Email" Text="{Binding Email}" />
+            <Entry
+                IsPassword="True"
+                Placeholder="Password"
+                Text="{Binding Password}" />
+            <Button Command="{Binding SignInCommand}" Text="SignIn" />
+            <Button
+                Margin="0,10,0,0"
+                Command="{Binding NavigateToSignUpCommand}"
+                Text="Go to SignUp" />
+        </VerticalStackLayout>
+
+        <!--  מסך טעינה  -->
+        <Grid
+            HorizontalOptions="Fill"
+            IsVisible="{Binding IsBusy}"
+            VerticalOptions="Fill">
+
+            <!--  מסך טעינה  -->
+            <Grid
+                HorizontalOptions="Fill"
+                IsVisible="{Binding IsBusy}"
+                VerticalOptions="Fill">
+
+                <BoxView
+                    BackgroundColor="LightBlue"
+                    HorizontalOptions="Fill"
+                    Opacity="0.7"
+                    VerticalOptions="Fill" />
+
+                <ActivityIndicator
+                    IsRunning="True"
+                    WidthRequest="100"
+                    Color="Beige" />
+            </Grid>
+        </Grid>
+    </Grid>
 </ContentPage>
