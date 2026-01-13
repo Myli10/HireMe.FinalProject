@@ -14,6 +14,7 @@ namespace FirebaseWorkout.ViewModels
 {
 	public partial class SignUpViewModel:ObservableObject
 	{
+		private AppUser? newUser;
 		private readonly IDBAccessService _dbService;
 		public INavigation Navigation { get; set; }
 
@@ -43,29 +44,42 @@ namespace FirebaseWorkout.ViewModels
 			
 			if (userId != null) //Create Auth Success
 			{
+				RegisterUserInDB(userId);				
+			}
+			else
+			{
 				IsBusy = false;
-				//Log.Debug(TAG, $"Firebase Create User Auth success: {Email}");
-				//Create User Data in Realtime DB
+				//Toast.MakeText(this, "SignIn Process failed", ToastLength.Short).Show();
+			}	
+		}
 
+		private async void RegisterUserInDB(string userId)
+		{
+			newUser = new AppUser()
+			{
+				Id = userId,
+				FirstName = Username!,
+				UserEmail = Email,
+				RegDate = DateTime.Now.ToShortDateString(),
+				UBDate = DateTime.Now.ToShortDateString()
+			};
+
+			var result = await (_dbService as FirebaseRealtimeService)!.RegisterAppUser(newUser);
+
+			if (result) //Create user in Realtime DB success
+			{
+				IsBusy = false;
+				//Log.Debug(TAG, $"Realtime create user success: {Email}");
 				//Set CurrentUser
-				(App.Current as App)!.CurrentUser = new AppUser()
-				{
-					Id = userId,
-					FirstName = "TmpUser",
-					UserEmail = Email
-				};
-
+				(App.Current as App)!.CurrentUser = newUser;
 				Application.Current!.Windows[0].Page = new AppShell();
 			}
 			else
 			{
 				IsBusy = false;
 				//Toast.MakeText(this, "SignIn Process failed", ToastLength.Short).Show();
+				Username = "Register failed";
 			}
-
-			//await Navigation!.PopAsync();
-
-			
-		}		
+		}
 	}
 }

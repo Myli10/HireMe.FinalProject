@@ -2,6 +2,7 @@
 using Firebase.Auth.Providers;
 using Firebase.Auth.Repository;
 using Firebase.Database;
+using Firebase.Database.Query;
 using Firebase.Database.Streaming;
 using FirebaseWorkout.Model;
 using Microsoft.Maui.Controls;
@@ -35,13 +36,14 @@ namespace FirebaseWorkout.Service
 			_authClient = new FirebaseAuthClient(config);
 
 			// Initialize Firebase Realtime Database Client
-			_firebaseClient = new FirebaseClient("https://big17datafb-default-rtdb.europe-west1.firebasedatabase.app/",
-				new FirebaseOptions
-				{
-					AuthTokenAsyncFactory = () => Task.FromResult(_authClient.User.Credential.IdToken)
-				});
+			//_firebaseClient = new FirebaseClient("https://big17datafb-default-rtdb.europe-west1.firebasedatabase.app/",
+			//	new FirebaseOptions
+			//	{
+			//		AuthTokenAsyncFactory = () => Task.FromResult(_authClient.User.Credential.IdToken)
+			//	});
+			_firebaseClient = new FirebaseClient("https://big17datafb-default-rtdb.europe-west1.firebasedatabase.app/");
 		}
-		
+
 		public async Task<string?> SignIn(string userEmail, string userPassword)
 		{
 			try
@@ -97,6 +99,39 @@ namespace FirebaseWorkout.Service
 				//Logger.LogError($"GetUserData failed: {ex.Message}");
 				return null;
 			}
+		}
+
+		public async Task<bool> RegisterAppUser(AppUser appUser)
+		{
+			try
+			{
+				var result = await _firebaseClient!
+				.Child("Users")
+				.PostAsync(new AppUser()
+				{
+					Id = appUser.Id,
+					FirstName = appUser.FirstName,
+					LastName = appUser.FirstName,
+					UserEmail = appUser.UserEmail,
+					UserPassword = appUser.UserPassword,
+					RegDate = appUser.RegDate,
+					UBDate = appUser.UBDate,
+					IsAdmin = appUser.IsAdmin				
+				});
+
+				return true;
+			}
+			catch (FirebaseException ex)
+			{
+				//Log.Error(TAG, $"RealTimeDB create new user fail: {ex.Message}");
+				return false; // Indicate failure;
+			}
+			catch (Exception ex)
+			{
+				//Logger.LogError($"RegisterAppUser failed: {ex.Message}");
+				return false;
+			}
+
 		}
 
 		public IObservable<FirebaseEvent<AppUser>> RegisterUser()

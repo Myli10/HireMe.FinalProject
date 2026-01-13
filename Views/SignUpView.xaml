@@ -4,17 +4,36 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     Title="SignUpView">
-    <VerticalStackLayout Margin="20">
-        <Label Text="Please Register!" 
+
+    <Grid>
+        <VerticalStackLayout Margin="20">
+            <Label Text="Please Register!" 
                FontSize="20" 
                FontAttributes="Bold" 
                Margin="0,0,0,30"/>
-        <Entry Placeholder="Email" Text="{Binding Email}" />
-        <Entry Placeholder="Username" Text="{Binding Username}" />
-        <Entry
+            <Entry Placeholder="Email" Text="{Binding Email}" />
+            <Entry Placeholder="Username" Text="{Binding Username}" />
+            <Entry
             IsPassword="True"
             Placeholder="Password"
             Text="{Binding Password}" />
-        <Button Command="{Binding SignUpCommand}" Text="SignUp" />
-    </VerticalStackLayout>
+            <Button Command="{Binding SignUpCommand}" Text="SignUp" />
+        </VerticalStackLayout>
+        
+        <!--  מסך טעינה  -->
+        <Grid
+            HorizontalOptions="Fill"
+            IsVisible="{Binding IsBusy}"
+            VerticalOptions="Fill">
+            <BoxView
+                BackgroundColor="LightBlue"
+                HorizontalOptions="Fill"
+                Opacity="0.7"
+                VerticalOptions="Fill" />
+            <ActivityIndicator
+                IsRunning="True"
+                WidthRequest="100"
+                Color="Beige" />
+        </Grid>
+    </Grid>
 </ContentPage>
