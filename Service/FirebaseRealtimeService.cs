@@ -119,6 +119,27 @@ namespace FirebaseWorkout.Service
 			}
 		}
 
+		//update user data
+		//update specific field if needed
+		public async Task<bool> UpdateUser(AppUser user)
+		{
+			try
+			{
+				await _firebaseClient!
+				.Child("Users")
+				.Child(user.Id)
+				.PatchAsync(new { UBDate = user.UBDate }); // מעדכן רק את השדה הזה
+
+				return true;
+			}
+			catch (Exception ex)
+			{
+				//Log.Error(TAG, $"RealTimeDB update user fail: {ex.Message}");
+				return false;
+			}
+			
+		}
+
 		//Add AppUser to RealtimeDB
 		public async Task<bool> RegisterAppUser(AppUser appUser)
 		{
@@ -214,7 +235,7 @@ namespace FirebaseWorkout.Service
 		public IObservable<FirebaseEvent<AppUser>> SubscribeToUserChanges()
 		{
 			return _firebaseClient!
-				.Child("Users")
+				.Child("users")
 				.AsObservable<AppUser>();
 				//.ObserveOn(System.Reactive.Concurrency.Scheduler.Default);
 		}

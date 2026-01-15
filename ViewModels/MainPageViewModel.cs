@@ -6,6 +6,7 @@ using FirebaseWorkout.Model;
 using FirebaseWorkout.Service;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,7 +17,10 @@ namespace FirebaseWorkout.ViewModels
 	{
 		private readonly IAlertService _alertService;
 		private readonly IDBAccessService _dbService;
-		private List<AppUser> _allUsers; //List of users to be displayed
+		
+		IDisposable? _dbSubscription; // Cancel subscription to db updates when not needed
+
+		private List<AppUser> _allUsers = new(); //List of users to be displayed
 
 		[ObservableProperty]
 		private bool _isBusy;
@@ -60,19 +64,70 @@ namespace FirebaseWorkout.ViewModels
 		{
 			bool confirm = await Shell.Current.DisplayAlert("Firebase App", "Remove User?", "Yes","No");
 		}
-	
+
 		///////////////////////////////////////////////////////////////////`
-		
+		private void SubscribeToDbUpdates()
+		{
+			if (_dbSubscription != null) return;
+
+			_dbSubscription = (_dbService as FirebaseRealtimeService)!.SubscribeToUserChanges()
+				.Subscribe(item =>
+				{
+					//Update UI on main thread
+					//Shell.Current.Dispatcher.Dispatch(() =>
+					MainThread.BeginInvokeOnMainThread(() =>
+					{
+						if (item.EventType == FirebaseEventType.InsertOrUpdate)
+						{
+							AddOrUpdateUser(item.Object);
+						}
+						else if (item.EventType == FirebaseEventType.Delete)
+						{
+							// משתמשים ב-Key למחיקה בטוחה
+							RemoveUser(item.Key);
+						}
+						FillUsersList();
+					});
+				},
+				ex => Debug.WriteLine($"Error: {ex.Message}"));
+		}
+
+		private void AddOrUpdateUser(AppUser item)
+		{
+			//Check if user already exists in the list
+			var index = _allUsers.FindIndex(u => u.Id == item.Id);
+
+			if (index != -1) // המשתמש קיים - נחליף אותו במיקום שלו
+			{
+				_allUsers[index] = item;
+			}
+			else // משתמש חדש - נוסיף לרשימה
+			{
+				_allUsers.Add(item);
+			}
+		}
+
+		private void RemoveUser(string userId)
+		{
+			var item = _allUsers.Where(u => u.Id == userId).FirstOrDefault();
+			if (item != null)
+			{
+				_allUsers.Remove(item);
+			}
+		}
+
 		private async void GetUsersListFromDB(object obj)
 		{
 			IsBusy = true; // Set IsBusy to true to indicate loading state
 						   // This command can be used to fetch all users from the database
 						   // For example, it could be bound to a button to refresh the user list
-			_allUsers = await (_dbService as FirebaseRealtimeService)!.GetAllUserAsync();
+			var list = await (_dbService as FirebaseRealtimeService)!.GetAllUserAsync();
 
 
-			if(_allUsers.Count > 0)
+			if(list.Count > 0)
 			{
+				_allUsers.Clear();
+				foreach (var user in list) _allUsers.Add(user);
 				FillUsersList();
 			}
 			else
@@ -90,12 +145,24 @@ namespace FirebaseWorkout.ViewModels
 			}
 		}
 
+		private void CancelDbSubscription()
+		{
+			_dbSubscription?.Dispose();
+			_dbSubscription = null;
+		}
+
 		internal void OnAppearing()
 		{
 #if ANDROID
 			//Android.Util.Log.Debug("Gradiento", "UsersList Loading");
 #endif
-			GetAllUsersCommand?.Execute(null); //Load userslist from db
-		}		
+			//GetAllUsersCommand?.Execute(null); //Load userslist from db
+			SubscribeToDbUpdates(); //Subscribe to db updates
+		}
+
+		internal void OnDisappearing()
+		{
+			CancelDbSubscription();
+		}
 	}
 }

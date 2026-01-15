@@ -10,14 +10,8 @@ namespace FirebaseWorkout.ViewModels
 {
 	public class TempViewModel : ObservableObject
 	{
-//		// Cancel subscription to db updates when not needed
-//		IDisposable? _dbSubscription;
-//		private void CancelDbSubscription()
-//		{
-//			_dbSubscription?.Dispose();
-//			_dbSubscription = null;
-//		}
-
+//		
+//		
 //		//Subscribe to db updates when page appears
 //		private async Task SubscribeToDbUpdates()
 //		{
@@ -58,55 +52,10 @@ namespace FirebaseWorkout.ViewModels
 //			}
 //		}
 
-//		private void AddOrUpdateUser(FirebaseEvent<AppUser> item)
-//		{
-//			AppUser newUser = new AppUser()
-//			{
-//				Id = item.Object.Id,
-//				FirstName = item.Object.FirstName,
-//				LastName = item.Object.LastName,
-//				UserEmail = item.Object.UserEmail,
-//				UserPassword = item.Object.UserPassword,
-//				UBDate = item.Object.UBDate,
-//				RegDate = item.Object.RegDate,
-//				IsAdmin = item.Object.IsAdmin
-//			};
 
-//			//Check if user already exists in the list
-//			var appUser = _allUsers.Where(u => u.Id == item.Object.Id).FirstOrDefault()!;
-//			if (appUser != null) //User exists - update
-//			{
-//				appUser = newUser;
-//			}
-//			else //New user - add
-//			{
-//				_allUsers.Add(newUser);
-//			}
-//		}
 
-//		private void RemoveUser(string userId)
-//		{
-//			var item = _allUsers.Where(u => u.Id == userId).FirstOrDefault();
-//			if (item != null)
-//			{
-//				_allUsers.Remove(item);
-//			}
-//		}
-//		internal void OnAppearing()
-//		{
-//#if ANDROID
-//	//Android.Util.Log.Debug("Gradiento", "UsersList Loading");
-//#endif
-//			GetAllUsersCommand?.Execute(null); //Load userslist from db
 
-//			//Make this method async!!!
-//			SubscribeToDbUpdates(); //Subscribe to db updates
-//		}
 
-//		internal void OnDisappearing()
-//		{
-//			CancelDbSubscription();
-//		}
 
 	}
 }
