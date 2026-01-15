@@ -84,15 +84,33 @@ namespace FirebaseWorkout.Service
 			}
 		}
 
+		//Get AppUser from DB
 		public async Task<AppUser?> GetUserData(string userId)
 		{
 			try
 			{
 				var user = await _firebaseClient!
 					.Child("users")
-					//.Child(userId)
+					.Child(userId)
 					.OnceSingleAsync<AppUser>();
+
 				return user;
+
+				//var users = await _firebaseClient
+				//.Child("Users")
+				//.OrderBy("Id")
+				//.EqualTo(userId)
+				//.OnceAsync<AppUser>();
+
+				//	להגדיר ב-Firebase Console תחת לשונית Rules אינדקס לשדה Id:
+				//			{
+				//				"rules": {
+				//					"Users": {
+				//						".indexOn": ["Id"]
+				//					}
+				//				}
+				//			}	
+				//			
 			}
 			catch (FirebaseException ex)
 			{
@@ -101,22 +119,24 @@ namespace FirebaseWorkout.Service
 			}
 		}
 
+		//Add AppUser to RealtimeDB
 		public async Task<bool> RegisterAppUser(AppUser appUser)
 		{
 			try
 			{
-				var result = await _firebaseClient!
-				.Child("Users")
-				.PostAsync(new AppUser()
+				 await _firebaseClient!
+				.Child("users")
+				.Child(appUser.Id)
+				.PutAsync(new AppUser()
 				{
 					Id = appUser.Id,
 					FirstName = appUser.FirstName,
-					LastName = appUser.FirstName,
+					LastName = appUser.LastName,
 					UserEmail = appUser.UserEmail,
 					UserPassword = appUser.UserPassword,
 					RegDate = appUser.RegDate,
 					UBDate = appUser.UBDate,
-					IsAdmin = appUser.IsAdmin				
+					IsAdmin = appUser.IsAdmin
 				});
 
 				return true;
@@ -134,10 +154,69 @@ namespace FirebaseWorkout.Service
 
 		}
 
-		public IObservable<FirebaseEvent<AppUser>> RegisterUser()
+		public async Task<List<AppUser>> GetAllUserAsync()
 		{
-			// Implementation for registering a user in Firebase Realtime Database
-			return null;
+			try
+			{
+				var users = await _firebaseClient!
+					.Child("users")
+					.OnceAsync<AppUser>();
+
+				//users - collection of Firebase objects => Convert to List<AppUser>
+				return users.Select(u => new AppUser()
+				{
+					Id = u.Object.Id,
+					FirstName = u.Object.FirstName,
+					LastName = u.Object.LastName,
+					UserEmail = u.Object.UserEmail,
+					UserPassword = u.Object.UserPassword,
+					RegDate = u.Object.RegDate,
+					UBDate = u.Object.UBDate,
+					IsAdmin = u.Object.IsAdmin
+				}).ToList();
+			}
+			catch (FirebaseException ex)
+			{
+				//Logger.LogError($"GetAllUsers failed: {ex.Message}");
+				return new List<AppUser>();
+			}
+		}
+
+		public async Task<bool> DeleteAppUser(string userId)
+		{
+			try
+			{
+				var toDeleteUser = (await _firebaseClient!
+					.Child("Users")
+					.OnceAsync<AppUser>())
+					.FirstOrDefault(u => u.Object.Id == userId);
+
+				if (toDeleteUser != null)
+				{
+					await _firebaseClient!
+						.Child("Users")
+						.Child(toDeleteUser.Key!)
+						.DeleteAsync();
+					return true;
+				}
+				return false;
+			}
+			catch (FirebaseException ex)
+			{
+				//Logger.LogError($"DeleteAppUser failed: {ex.Message}");
+				return false;
+			}
+		}
+
+		// Example of a method that returns an observable stream of Firebase events
+		// Get automatic updates when data changes in the Realtime Database
+
+		public IObservable<FirebaseEvent<AppUser>> SubscribeToUserChanges()
+		{
+			return _firebaseClient!
+				.Child("Users")
+				.AsObservable<AppUser>();
+				//.ObserveOn(System.Reactive.Concurrency.Scheduler.Default);
 		}
 	}
 }

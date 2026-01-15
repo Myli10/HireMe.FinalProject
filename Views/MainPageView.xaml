@@ -4,31 +4,59 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     Title="MainPageView">
-    <VerticalStackLayout>
-        <Label
-            Margin="20"
-            FontSize="20"
-            Text="{Binding Name}"
-            TextColor="BlueViolet" />
 
-        <HorizontalStackLayout>
-            <Button
+    <Grid>
+        <VerticalStackLayout>
+            <Label
                 Margin="20"
-                Command="{Binding AddCommand}"
-                Text="Add" />
-            <Button
+                FontSize="20"
+                Text="{Binding Name}"
+                TextColor="BlueViolet" />
+
+            <HorizontalStackLayout>
+                <Button
+                    Margin="20"
+                    Command="{Binding AddCommand}"
+                    Text="Add" />
+                <Button
+                    Margin="20"
+                    Command="{Binding RemoveCommand}"
+                    Text="Remove" />
+                <Button
+                    Margin="20"
+                    Command="{Binding SignOutCommand}"
+                    Text="Sign Out" />
+            </HorizontalStackLayout>
+            <Label
                 Margin="20"
-                Command="{Binding RemoveCommand}"
-                Text="Remove" />
-            <Button
-                Margin="20"
-                Command="{Binding SignOutCommand}"
-                Text="Sign Out" />
-        </HorizontalStackLayout>
-        <Label
-            Margin="20"
-            FontAttributes="Bold"
-            FontSize="16"
-            Text="{Binding Users}" />
-    </VerticalStackLayout>
+                FontAttributes="Bold"
+                FontSize="16"
+                Text="{Binding Users}" />
+        </VerticalStackLayout>
+        <!--  מסך טעינה  -->
+        <Grid
+            HorizontalOptions="Fill"
+            IsVisible="{Binding IsBusy}"
+            VerticalOptions="Fill">
+
+            <!--  מסך טעינה  -->
+            <Grid
+                HorizontalOptions="Fill"
+                IsVisible="{Binding IsBusy}"
+                VerticalOptions="Fill">
+
+                <BoxView
+                    BackgroundColor="LightBlue"
+                    HorizontalOptions="Fill"
+                    Opacity="0.7"
+                    VerticalOptions="Fill" />
+
+                <ActivityIndicator
+                    IsRunning="True"
+                    WidthRequest="100"
+                    Color="Beige" />
+            </Grid>
+        </Grid>
+    </Grid>
+
 </ContentPage>

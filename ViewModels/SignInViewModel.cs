@@ -36,6 +36,10 @@ namespace FirebaseWorkout.ViewModels
 			_page = view;
 			_isBusy = false;
 			_dbService = dbService;
+
+#if ANDROID
+					Android.Util.Log.Debug("SignInViewModel", "UsersList Loading");
+#endif
 		}
 
 		[RelayCommand]
@@ -54,27 +58,6 @@ namespace FirebaseWorkout.ViewModels
 				IsBusy = false;
 				//Toast.MakeText(this, "SignIn Process failed", ToastLength.Short).Show();
 			}
-
-			//try
-			//{
-			//	await _authClient.SignInWithEmailAndPasswordAsync(Email, Password);
-
-			//	//Set CurrentUser
-			//	(App.Current as App)!.CurrentUser = new AppUser()
-			//	{
-			//		Id = _authClient.User.Info.Uid,
-			//		FirstName = _authClient.User.Info.DisplayName,
-			//		UserEmail = _authClient.User.Info.Email				
-			//	};
-
-			//	Application.Current!.Windows[0].Page = new AppShell();
-			//}
-			//catch (Exception ex)
-			//{
-
-			//	var errorMsg = ex.Message;
-			//}
-
 		}
 
 		[RelayCommand]
@@ -93,21 +76,24 @@ namespace FirebaseWorkout.ViewModels
 		private async void GetCurrentUserFromDB(string userId)
 		{
 			//Get user details from DB
-			//var user = await _dbService.GetUserData(userId);
+			var user = await _dbService.GetUserData(userId);
 
 			//Hide Progress Bar
 			IsBusy = false;
 
-			//Set CurrentUser
-			(App.Current as App)!.CurrentUser = new AppUser()
-			{
-				Id = userId,
-				FirstName = "TmpUser",
-				UserEmail = Email
-			};
+			if (user != null)
+			{ 
+				//Set CurrentUser
+				(App.Current as App)!.CurrentUser = user;
 
-			//Navigate to Main Page
-			Application.Current!.Windows[0].Page = new AppShell();
+				// Navigate to Main Page
+				Application.Current!.Windows[0].Page = new AppShell();
+			}
+			else
+			{
+				//Toast.MakeText(this, "Get User Data failed", ToastLength.Short).Show();
+				//Logger.LogError("GetCurrentUserFromDB failed: User data is null");
+			}
 		}
 	}
 }
