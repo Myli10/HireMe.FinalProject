@@ -52,7 +52,7 @@ namespace FirebaseWorkout.ViewModels
 					(SignInCommand as Command).ChangeCanExecute();
 				}
 			}
-		}
+		}	
 
 		[ObservableProperty]
 		private string _passwordIconCode;
@@ -62,6 +62,12 @@ namespace FirebaseWorkout.ViewModels
 
 		[ObservableProperty]
 		private bool _signInMessageVisible;
+
+		[ObservableProperty]
+		private bool _isRememberMeChecked;
+
+		[ObservableProperty]
+		private bool _isDebugMode;
 
 		[ObservableProperty]
 		private string _errorMessage;
@@ -75,11 +81,13 @@ namespace FirebaseWorkout.ViewModels
 		#endregion
 
 		public ICommand SignInCommand { get; }
+
 		public SignInViewModel(SignUpView view, IDBAccessService dbService, IAppLogger logger)
 		{
 			_page = view;
-			_isBusy = false;
+			_isBusy = false;			
 			_dbService = dbService;
+			_isDebugMode = true;
 			_entryAsPassword = true;
 			_passwordIconCode = FontHelper.OPEN_EYE_ICON;
 			SignInCommand = new Command(SignIn, () =>
@@ -128,31 +136,9 @@ namespace FirebaseWorkout.ViewModels
 			}
 			catch (Exception ex)
 			{
-				//var message = ex.Message;
+				var message = ex.Message;
 			}
-		}
-		private async void GetCurrentUserFromDB(string userId)
-		{
-			//Get user details from DB
-			var user = await _dbService.GetUserData(userId);
-
-			//Hide Progress Bar
-			IsBusy = false;
-
-			if (user != null)
-			{ 
-				//Set CurrentUser
-				(App.Current as App)!.CurrentUser = user;
-
-				// Navigate to Main Page
-				Application.Current!.Windows[0].Page = new AppShell();
-			}
-			else
-			{
-				//Toast.MakeText(this, "Get User Data failed", ToastLength.Short).Show();
-				//Logger.LogError("GetCurrentUserFromDB failed: User data is null");
-			}
-		}
+		}		
 		private void ShowErrorMessage(string message)
 		{
 			SignInMessageVisible = true;

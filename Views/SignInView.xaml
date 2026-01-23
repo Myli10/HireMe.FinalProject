@@ -4,8 +4,8 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:views="clr-namespace:FirebaseWorkout.ViewModels"
-    Title="SignInView"
-    x:DataType="views:SignInViewModel">
+    x:DataType="views:SignInViewModel"
+    NavigationPage.HasNavigationBar="False">
 
     <ContentPage.Background>
         <!--  Man Of Steel  -->
@@ -24,12 +24,28 @@
 
             <!--  Header  -->
             <Label
+                Margin="20"
                 FontAttributes="Bold"
                 FontSize="30"
                 HorizontalOptions="Center"
                 Text="KASATA"
                 TextColor="Snow"
                 VerticalOptions="Center" />
+
+            <!--  Error Message  -->
+            <Label
+                FontSize="20"
+                HorizontalTextAlignment="Center"
+                IsVisible="{Binding SignInMessageVisible}"
+                Text="{Binding ErrorMessage}"
+                TextColor="#ff4dd2" />
+
+            <!--  Debug Mode Message  -->
+            <Label
+                FontSize="20"
+                IsVisible="{Binding IsDebugMode}"
+                Text="Debug Mode!"
+                TextColor="#66ff66" />
 
             <!--  Email Entry  -->
             <Border
@@ -85,6 +101,31 @@
                 HeightRequest="50"
                 Text="SignIn" />
 
+            <!--  Stay In Checkbox  -->
+            <Border Stroke="Transparent">
+                <Grid Padding="2" ColumnDefinitions="*,4*,0.5*,6*">
+
+                    <CheckBox
+                        HorizontalOptions="Start"
+                        IsChecked="{Binding IsRememberMeChecked}"
+                        IsEnabled="{Binding IsCheckBoxEnabled}" />
+                    <Label
+                        Grid.Column="1"
+                        HorizontalOptions="Start"
+                        Text="remember me"
+                        TextColor="Wheat"
+                        VerticalOptions="Center" />
+                    <Button
+                        Grid.Column="3"
+                        BackgroundColor="Transparent"
+                        FontFamily="LexendSemiBold"
+                        HorizontalOptions="End"
+                        Text="Forget Password"
+                        TextColor="Wheat"
+                        VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
             <!--  Already have an account?  -->
             <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center">
                 <Label
@@ -100,14 +141,6 @@
                     Text="SignUp"
                     TextColor="Aquamarine" />
             </HorizontalStackLayout>
-
-            <!--  Error Message  -->
-            <Label
-                FontSize="20"
-                HorizontalTextAlignment="Center"
-                IsVisible="{Binding SignInMessageVisible}"
-                Text="{Binding ErrorMessage}"
-                TextColor="#ff4dd2" />
 
         </VerticalStackLayout>
 

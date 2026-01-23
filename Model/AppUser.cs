@@ -13,6 +13,7 @@ namespace FirebaseWorkout.Model
 		public string? LastName { get; set; }
 		public string? UserEmail { get; set; }
 		public string? UserPassword { get; set; }
+		public string? UserMobile { get; set; }
 		public string? UBDate { get; set; }
 		public string? RegDate { get; set; }
 		public bool IsAdmin { get; set; } = false;

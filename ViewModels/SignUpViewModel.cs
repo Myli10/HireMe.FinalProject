@@ -1,46 +1,133 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Firebase.Auth;
+using FirebaseWorkout.Helper;
 using FirebaseWorkout.Model;
 using FirebaseWorkout.Service;
 using FirebaseWorkout.Views;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Input;
 
 namespace FirebaseWorkout.ViewModels
 {
-	public partial class SignUpViewModel:ObservableObject
+	public partial class SignUpViewModel : ObservableObject
 	{
 		private AppUser? newUser;
+		private readonly IAppLogger _logger;
 		private readonly IDBAccessService _dbService;
+
+		private string _fName;
+		private string _lName;
+		private string _uEmail;
+		private string _uPassword;
+		private string _uMobile;
+
+		#region Properties
 		public INavigation Navigation { get; set; }
+		public string FName
+		{
+			get => _fName;
+			set
+			{
+				if (_fName != value)
+				{
+					_fName = value;
+					OnPropertyChanged();
+					(SignUpCommand as Command).ChangeCanExecute();
+				}
+			}
+		}
+		public string LName
+		{
+			get => _lName;
+			set
+			{
+				if (_lName != value)
+				{
+					_lName = value; 
+					OnPropertyChanged();
+					(SignUpCommand as Command).ChangeCanExecute();
+				}
+			}
+		}
+		public string UEmail
+		{
+			get => _uEmail;
+			set
+			{
+				if (_uEmail != value)
+				{
+					_uEmail = value; 
+					OnPropertyChanged();
+					(SignUpCommand as Command).ChangeCanExecute();
+				}
+			}
+		}
+		public string UPassword
+		{
+			get => _uPassword;
+			set
+			{
+				if (_uPassword != value)
+				{
+					_uPassword = value; 
+					OnPropertyChanged();
+					(SignUpCommand as Command).ChangeCanExecute();
+				}
+			}
+		}
+		public string UMobile
+		{
+			get => _uMobile;
+			set
+			{
+				if (_uMobile != value)
+				{
+					_uMobile = value; 
+					OnPropertyChanged();
+					(SignUpCommand as Command).ChangeCanExecute();
+				}
+			}
+		}
 
 		[ObservableProperty]
 		private bool _isBusy;
 
 		[ObservableProperty]
-		private string _email;
+		private string _passwordIconCode;
 
 		[ObservableProperty]
-		private string _username;
+		private bool _entryAsPassword;
 
 		[ObservableProperty]
-		private string _password;
+		private bool _signUpMessageVisible;
 
-		public SignUpViewModel(IDBAccessService dbService) 
+		[ObservableProperty]
+		private string _errorMessage;
+
+		public ICommand SignUpCommand { get; }
+
+		#endregion
+
+		public SignUpViewModel(IDBAccessService dbService, IAppLogger logger) 
 		{
 			_isBusy = false;
+			_logger = logger;
 			_dbService = dbService;
+			_entryAsPassword = true;
+			_passwordIconCode = FontHelper.OPEN_EYE_ICON;
+			SignUpCommand = new Command(SignUp, Validate);
 		}
 
-		[RelayCommand]
-		private async Task SignUp()
+		private async void SignUp()
 		{
 			IsBusy = true;
-			string? userId = await _dbService.CreateUserAuth(Email!, Password!);
+			string? userId = await _dbService.CreateUserAuth(UEmail!, UPassword!);
 			
 			if (userId != null) //Create Auth Success
 			{
@@ -58,8 +145,11 @@ namespace FirebaseWorkout.ViewModels
 			newUser = new AppUser()
 			{
 				Id = userId,
-				FirstName = Username!,
-				UserEmail = Email,
+				FirstName = FName,
+				LastName = LName,
+				UserEmail = UEmail,
+				UserPassword = UPassword,
+				UserMobile = UMobile,		
 				RegDate = DateTime.Now.ToShortDateString(),
 				UBDate = DateTime.Now.ToShortDateString()
 			};
@@ -78,8 +168,42 @@ namespace FirebaseWorkout.ViewModels
 			{
 				IsBusy = false;
 				//Toast.MakeText(this, "SignIn Process failed", ToastLength.Short).Show();
-				Username = "Register failed";
+				//Username = "Register failed";
 			}
 		}
+
+		[RelayCommand]
+		private void TogglePassword()
+		{
+			EntryAsPassword = !EntryAsPassword;
+			if (EntryAsPassword)
+				PasswordIconCode = FontHelper.OPEN_EYE_ICON;
+			else
+				PasswordIconCode = FontHelper.CLOSED_EYE_ICON;
+		}
+
+		[RelayCommand]
+		private async Task NavigateToSignIn()
+		{
+			try
+			{
+				await Navigation!.PopAsync();
+			}
+			catch (Exception ex)
+			{
+				//error
+			}
+		}
+		private bool Validate()
+		{
+			var fnameOK = !string.IsNullOrEmpty(FName);
+			var lnameOK = !string.IsNullOrEmpty(LName);
+			var emailOK = !string.IsNullOrEmpty(UEmail);
+			var passOK = string.IsNullOrEmpty(UPassword) ? false : UPassword.Length > 5;
+			var mobileOK = string.IsNullOrEmpty(UMobile) ? false : UMobile.Length == 10;
+
+			return fnameOK && lnameOK && emailOK && passOK && mobileOK;
+		}
+
 	}
 }

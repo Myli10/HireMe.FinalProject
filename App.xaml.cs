@@ -7,7 +7,7 @@ namespace FirebaseWorkout
     {
         private Page _page;
 		public AppUser? CurrentUser { get; set; } = null;
-
+        
 		public App(SignInView view)
         {
             InitializeComponent();
@@ -15,7 +15,7 @@ namespace FirebaseWorkout
 		}
 
         protected override Window CreateWindow(IActivationState? activationState)
-        {            
+        {
 			return new Window(new NavigationPage(_page));
 		}
 	}
