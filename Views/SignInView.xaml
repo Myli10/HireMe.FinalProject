@@ -3,21 +3,112 @@
     x:Class="FirebaseWorkout.Views.SignInView"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="SignInView">
+    xmlns:views="clr-namespace:FirebaseWorkout.ViewModels"
+    Title="SignInView"
+    x:DataType="views:SignInViewModel">
+
+    <ContentPage.Background>
+        <!--  Man Of Steel  -->
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Offset="0.0" Color="#780206" />
+            <!--<GradientStop Offset="0.5" Color="#12D8FA"/>-->
+            <GradientStop Offset="1.0" Color="#061161" />
+        </LinearGradientBrush>
+    </ContentPage.Background>
 
     <Grid>
-        <VerticalStackLayout Margin="20">
-            <Label Text="{Binding Name}" />
-            <Entry Placeholder="Email" Text="{Binding Email}" />
-            <Entry
-                IsPassword="True"
-                Placeholder="Password"
-                Text="{Binding Password}" />
-            <Button Command="{Binding SignInCommand}" Text="SignIn" />
+        <VerticalStackLayout
+            Padding="30"
+            Spacing="25"
+            VerticalOptions="Center">
+
+            <!--  Header  -->
+            <Label
+                FontAttributes="Bold"
+                FontSize="30"
+                HorizontalOptions="Center"
+                Text="KASATA"
+                TextColor="Snow"
+                VerticalOptions="Center" />
+
+            <!--  Email Entry  -->
+            <Border
+                Padding="10"
+                Stroke="#ccc"
+                StrokeShape="RoundRectangle 8"
+                StrokeThickness="1">
+                <Entry
+                    FontSize="18"
+                    Keyboard="Email"
+                    Placeholder="Email"
+                    ReturnType="Go"
+                    Text="{Binding UserEmail}"
+                    TextColor="Wheat" />
+            </Border>
+
+            <!--  Password Entry  -->
+            <Border
+                Stroke="#ccc"
+                StrokeShape="RoundRectangle 8"
+                StrokeThickness="1">
+                <Grid
+                    Padding="10"
+                    ColumnDefinitions="*,Auto"
+                    VerticalOptions="Center">
+                    <Entry
+                        BackgroundColor="Transparent"
+                        FontSize="18"
+                        IsPassword="{Binding EntryAsPassword}"
+                        Placeholder="Password"
+                        Text="{Binding UserPassword}"
+                        TextColor="Wheat"
+                        VerticalOptions="Center" />
+                    <Button
+                        Margin="5,0,0,0"
+                        Padding="0"
+                        BackgroundColor="Transparent"
+                        Command="{Binding TogglePasswordCommand}"
+                        FontFamily="MaterialIcons"
+                        FontSize="24"
+                        HorizontalOptions="End"
+                        Text="{Binding PasswordIconCode}"
+                        TextColor="White"
+                        VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!--  SignIn Button  -->
             <Button
-                Margin="0,10,0,0"
-                Command="{Binding NavigateToSignUpCommand}"
-                Text="Go to SignUp" />
+                Command="{Binding SignInCommand}"
+                CornerRadius="8"
+                FontSize="18"
+                HeightRequest="50"
+                Text="SignIn" />
+
+            <!--  Already have an account?  -->
+            <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center">
+                <Label
+                    Margin="14,0,0,0"
+                    FontSize="16"
+                    Text="Already have an account?"
+                    TextColor="White"
+                    VerticalTextAlignment="Center" />
+                <Button
+                    BackgroundColor="Transparent"
+                    Command="{Binding NavigateToSignUpCommand}"
+                    FontSize="16"
+                    Text="SignUp"
+                    TextColor="Aquamarine" />
+            </HorizontalStackLayout>
+
+            <!--  Error Message  -->
+            <Label
+                FontSize="20"
+                HorizontalTextAlignment="Center"
+                IsVisible="{Binding SignInMessageVisible}"
+                Text="{Binding ErrorMessage}"
+                TextColor="#ff4dd2" />
+
         </VerticalStackLayout>
 
         <!--  מסך טעינה  -->

@@ -10,7 +10,7 @@ namespace FirebaseWorkout.Service
 {
 	public interface IDBAccessService
 	{
-		Task<string?> SignIn(string userEmail, string userPassword);
+		Task<AppUser?> SignIn(string userEmail, string userPassword);
 		Task<string?> CreateUserAuth(string userEmail, string userPassword);
 		Task<AppUser?> GetUserData(string userId);
 	}

@@ -8,7 +8,10 @@ using FirebaseWorkout.Model;
 using Microsoft.Maui.Controls;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
 using System.Linq;
+using System.Security.Cryptography.Xml;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -18,10 +21,13 @@ namespace FirebaseWorkout.Service
 	{		
 		private FirebaseAuthClient? _authClient;
 		private FirebaseClient? _firebaseClient;
+		private IAppLogger _appLogger;
 		
 
-		public FirebaseRealtimeService()
+		public FirebaseRealtimeService(IAppLogger appLogger)
 		{
+			_appLogger = appLogger;
+
 			// Initialize Firebase Authentication Client
 			var config = new FirebaseAuthConfig()
 			{
@@ -43,50 +49,91 @@ namespace FirebaseWorkout.Service
 			//	});
 			_firebaseClient = new FirebaseClient("https://big17datafb-default-rtdb.europe-west1.firebasedatabase.app/");
 		}
-
-		public async Task<string?> SignIn(string userEmail, string userPassword)
+		public async Task<AppUser?> SignIn(string userEmail, string userPassword)
 		{
+			string errorMessage = string.Empty;
+			
 			try
 			{
 				await _authClient!.SignInWithEmailAndPasswordAsync(userEmail, userPassword);
-				//Log.Debug(TAG, $"AppUser Auth {userEmail} SignIn success");
-				return _authClient.User.Uid;
+				AppUser? appUser = await GetUserData(_authClient.User.Uid);
+				return appUser;
 			}
 			catch (FirebaseAuthException ex)
 			{
-				//Log.Error(TAG, $"AppUser Auth SignIn failed: {ex.Message}");
-				return null; // Indicate failure
+				if (ex.Message.Contains("INVALID_LOGIN_CREDENTIALS"))
+				{
+					errorMessage = "Incorrect email or password!"; //"אימייל או סיסמה אינם נכונים";
+				}
+				else
+				{
+					errorMessage = "Unknown exception!";
+				}
+
+				_appLogger.LogDebug($"SignIn failed: {userEmail} {userPassword}, {errorMessage}");
+				throw new Exception(errorMessage);
 			}
 			catch (Exception ex)
 			{
-				//Logger.LogError($"SignIn failed: {ex.Message}");
-				return null;
-			}
+				_appLogger.LogDebug($"SignIn failed: {userEmail} {userPassword}, {ex.Message}");
+				throw new Exception($"SignIn failed!");
+			}			
 		}
-
 		public async Task<string?> CreateUserAuth(string userEmail, string userPassword)
 		{
 			try
 			{
 				await _authClient!.CreateUserWithEmailAndPasswordAsync(userEmail, userPassword);
-				//Log.Debug(TAG, $"AppUser Auth {userEmail} created successfully");
+				_appLogger.LogDebug($"AppUser Auth {userEmail} created successfully");				
 				return _authClient.User.Uid;
 			}
 			catch (FirebaseAuthException ex)
 			{
-				//Log.Error(TAG, $"Firebase Auth creation failed: {ex.Message}");
+				_appLogger.LogDebug($"{ex.Message}");
+
+				string errorMessage = string.Empty;
+
+				if (ex.Message.Contains("INVALID_EMAIL")) //Email failed validation - not real email
+				{
+					errorMessage = "אימייל או סיסמה אינם נכונים";
+				}
+				if (ex.Message.Contains("EMAIL_EXISTS")) 
+				{
+					errorMessage = "אימייל או סיסמה אינם נכונים";
+				}
+				if (ex.Message.Contains("WEAK_PASSWORD"))
+				{
+					errorMessage = "אימייל או סיסמה אינם נכונים";
+				}
+
+
+
+
+				//// Exception reason
+				//AuthErrorReason reason = ex.Reason;
+
+				//string errorMessage = reason switch
+				//{
+				//	AuthErrorReason.InvalidEmailAddress => "Error: Incorrect email adress", // "כתובת האימייל לא תקינה",
+				//	AuthErrorReason.WrongPassword => "Error: Incorrect password", // "סיסמה שגויה",					
+				//	AuthErrorReason.EmailExists => "Error: This email allready exist", //"האימייל כבר רשום במערכת",
+				//	_ => "Error: Unknown exception" // "אירעה שגיאה לא ידועה"
+				//};
+
+				//_appLogger.LogDebug($"Firebase Auth creation failed: {errorMessage}");				
 				return null; // Indicate failure
 			}
 			catch (Exception ex)
 			{
-				//Logger.LogError($"CreateUserAuth failed: {ex.Message}");
-				return null;
+				_appLogger.LogDebug($"CreateUserAuth failed: {ex.Message}");
+				return "Error: SignUp new user failed!";
 			}
 		}
 
 		//Get AppUser from DB
 		public async Task<AppUser?> GetUserData(string userId)
 		{
+			string errorMessage = string.Empty;
 			try
 			{
 				var user = await _firebaseClient!
@@ -94,29 +141,61 @@ namespace FirebaseWorkout.Service
 					.Child(userId)
 					.OnceSingleAsync<AppUser>();
 
-				return user;
-
-				//var users = await _firebaseClient
-				//.Child("Users")
-				//.OrderBy("Id")
-				//.EqualTo(userId)
-				//.OnceAsync<AppUser>();
-
-				//	להגדיר ב-Firebase Console תחת לשונית Rules אינדקס לשדה Id:
-				//			{
-				//				"rules": {
-				//					"Users": {
-				//						".indexOn": ["Id"]
-				//					}
-				//				}
-				//			}	
-				//			
+				return user;				
 			}
 			catch (FirebaseException ex)
 			{
-				//Logger.LogError($"GetUserData failed: {ex.Message}");
-				return null;
+				if (ex.Message.Contains("401") || ex.Message.Contains("Permission denied"))
+				{
+					errorMessage = "Permissions denied!";
+				}
+				else if (ex.Message.Contains("404"))
+				{
+					errorMessage = "Wrong db path!";
+				}
+				else
+				{
+					errorMessage = "Unknown exception!";
+				}
+
+				_appLogger.LogDebug($"GetUserData failed: {errorMessage}");
+				throw new Exception(errorMessage);
 			}
+			catch(Exception ex) 
+			{
+				_appLogger.LogDebug($"GetUserData failed: {ex.Message}");
+				throw new Exception("GetUserData failed");
+			}
+
+			//var users = await _firebaseClient
+			//.Child("Users")
+			//.OrderBy("Id")
+			//.EqualTo(userId)
+			//.OnceAsync<AppUser>();
+
+			//	להגדיר ב-Firebase Console תחת לשונית Rules אינדקס לשדה Id:
+			//			{
+			//				"rules": {
+			//					"Users": {
+			//						".indexOn": ["Id"]
+			//					}
+			//				}
+			//			}	
+
+			// מדפיס את תוכן התשובה מהשרת - כאן תראה את הסיבה האמיתית
+			//Debug.WriteLine($"Database Error Content: {ex.ResponseContent}");
+			//Debug.WriteLine($"Database Error Message: {ex.Message}");
+
+			//string userMessage = "אירעה שגיאה בתקשורת עם בסיס הנתונים.";
+
+			//if (ex.Message.Contains("401") || ex.ResponseContent.Contains("Permission denied"))
+			//{
+			//	userMessage = "אין לך הרשאות לבצע את הפעולה הזו (בדוק את ה-Rules).";
+			//}
+			//else if (ex.Message.Contains("404"))
+			//{
+			//	userMessage = "הנתיב בבסיס הנתונים לא נמצא.";
+			//}
 		}
 
 		//update user data
@@ -134,7 +213,7 @@ namespace FirebaseWorkout.Service
 			}
 			catch (Exception ex)
 			{
-				//Log.Error(TAG, $"RealTimeDB update user fail: {ex.Message}");
+				_appLogger.LogDebug($"RealTimeDB update user fail: {ex.Message}");
 				return false;
 			}
 			
@@ -164,17 +243,16 @@ namespace FirebaseWorkout.Service
 			}
 			catch (FirebaseException ex)
 			{
-				//Log.Error(TAG, $"RealTimeDB create new user fail: {ex.Message}");
+				_appLogger.LogDebug($"RealTimeDB create new user fail: {ex.Message}");				
 				return false; // Indicate failure;
 			}
 			catch (Exception ex)
 			{
-				//Logger.LogError($"RegisterAppUser failed: {ex.Message}");
+				_appLogger.LogDebug($"RegisterAppUser failed: {ex.Message}");
 				return false;
 			}
 
 		}
-
 		public async Task<List<AppUser>> GetAllUserAsync()
 		{
 			try
@@ -198,11 +276,10 @@ namespace FirebaseWorkout.Service
 			}
 			catch (FirebaseException ex)
 			{
-				//Logger.LogError($"GetAllUsers failed: {ex.Message}");
+				_appLogger.LogDebug($"GetAllUsers failed: {ex.Message}");
 				return new List<AppUser>();
 			}
 		}
-
 		public async Task<bool> DeleteAppUser(string userId)
 		{
 			try
@@ -224,7 +301,7 @@ namespace FirebaseWorkout.Service
 			}
 			catch (FirebaseException ex)
 			{
-				//Logger.LogError($"DeleteAppUser failed: {ex.Message}");
+				_appLogger.LogDebug($"DeleteAppUser failed: {ex.Message}");
 				return false;
 			}
 		}

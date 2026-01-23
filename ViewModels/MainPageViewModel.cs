@@ -31,7 +31,7 @@ namespace FirebaseWorkout.ViewModels
 		[ObservableProperty]
 		private string _name;
 
-		public Command? GetAllUsersCommand { get { return new Command(GetUsersListFromDB); } }
+		//public Command? GetAllUsersCommand { get { return new Command(GetUsersListFromDB); } }
 	
 		public MainPageViewModel(IAlertService alertService, IDBAccessService dbService)
 		{

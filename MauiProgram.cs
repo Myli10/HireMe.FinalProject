@@ -16,8 +16,9 @@ namespace FirebaseWorkout
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                    fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-                });
+                    fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold"); 
+					fonts.AddFont("MaterialIcons-Regular.ttf", "MaterialIcons");
+				});
 
             //builder.Services.AddSingleton(new FirebaseAuthClient(new FirebaseAuthConfig()
             //{
@@ -61,6 +62,7 @@ namespace FirebaseWorkout
         }
         public static MauiAppBuilder RegisterServices(this MauiAppBuilder builder)
         {
+            builder.Services.AddSingleton<IAppLogger,LogService>();
             builder.Services.AddSingleton<IAlertService, AlertService>();
             builder.Services.AddSingleton<IDBAccessService,FirebaseRealtimeService>();
             return builder;
