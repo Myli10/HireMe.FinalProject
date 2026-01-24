@@ -2,6 +2,7 @@
 using Firebase.Auth.Providers;
 using Firebase.Auth.Repository;
 using FirebaseWorkout.Service;
+using FirebaseWorkout.Service.DBService.Firebase;
 using Microsoft.Extensions.Logging;
 
 namespace FirebaseWorkout

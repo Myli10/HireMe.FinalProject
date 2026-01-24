@@ -4,9 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace FirebaseWorkout.Service
+namespace FirebaseWorkout.Service.DBService
 {
-	public class DBMokupService
+	public interface IDbInstance
 	{
+		string Info();
 	}
 }

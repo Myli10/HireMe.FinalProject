@@ -4,10 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace FirebaseWorkout.Service
+namespace FirebaseWorkout.Service.DBService
 {
-	public interface IAuthService
+	public class DBMokupService
 	{
-		Task<object> SignIn(string email, string password);
 	}
 }

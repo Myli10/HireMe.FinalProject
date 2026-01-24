@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Firebase.Auth;
 using FirebaseWorkout.Helper;
 using FirebaseWorkout.Model;
-using FirebaseWorkout.Service;
+using FirebaseWorkout.Service.DBService.Firebase;
 using FirebaseWorkout.Views;
 using System;
 using System.Collections.Generic;
@@ -17,8 +17,7 @@ namespace FirebaseWorkout.ViewModels
 {
 	public partial class SignUpViewModel : ObservableObject
 	{
-		private AppUser? newUser;
-		private readonly IAppLogger _logger;
+		private AppUser? newUser;		
 		private readonly IDBAccessService _dbService;
 
 		private string _fName;
@@ -114,10 +113,9 @@ namespace FirebaseWorkout.ViewModels
 
 		#endregion
 
-		public SignUpViewModel(IDBAccessService dbService, IAppLogger logger) 
+		public SignUpViewModel(IDBAccessService dbService) 
 		{
 			_isBusy = false;
-			_logger = logger;
 			_dbService = dbService;
 			_entryAsPassword = true;
 			_passwordIconCode = FontHelper.OPEN_EYE_ICON;
@@ -125,6 +123,39 @@ namespace FirebaseWorkout.ViewModels
 		}
 
 		private async void SignUp()
+		{
+			//Show Progress Bar
+			IsBusy = true;
+
+			newUser = new AppUser()
+			{				
+				FirstName = FName,
+				LastName = LName,
+				UserEmail = UEmail,
+				UserPassword = UPassword,
+				UserMobile = UMobile,
+				RegDate = DateTime.Now.ToShortDateString(),
+				UBDate = DateTime.Now.ToShortDateString()
+			};
+
+			try
+			{
+				newUser = await (_dbService as FirebaseRealtimeService)!.CreateUser(newUser);
+				IsBusy = false;
+
+				//Set CurrentUser
+				(App.Current as App)!.CurrentUser = newUser;
+
+				// Navigate to Main Page
+				Application.Current!.Windows[0].Page = new AppShell();
+			}
+			catch (Exception ex)
+			{
+				IsBusy = false;
+				ShowErrorMessage(ex.Message);
+			}
+		}
+		private async void SignUp2()
 		{
 			IsBusy = true;
 			string? userId = await _dbService.CreateUserAuth(UEmail!, UPassword!);
@@ -203,6 +234,11 @@ namespace FirebaseWorkout.ViewModels
 			var mobileOK = string.IsNullOrEmpty(UMobile) ? false : UMobile.Length == 10;
 
 			return fnameOK && lnameOK && emailOK && passOK && mobileOK;
+		}
+		private void ShowErrorMessage(string message)
+		{
+			SignUpMessageVisible = true;
+			ErrorMessage = message;
 		}
 
 	}

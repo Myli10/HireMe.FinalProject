@@ -4,6 +4,7 @@ using Firebase.Auth;
 using Firebase.Database.Streaming;
 using FirebaseWorkout.Model;
 using FirebaseWorkout.Service;
+using FirebaseWorkout.Service.DBService.Firebase;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

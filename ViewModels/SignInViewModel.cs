@@ -4,6 +4,7 @@ using Firebase.Auth;
 using FirebaseWorkout.Helper;
 using FirebaseWorkout.Model;
 using FirebaseWorkout.Service;
+using FirebaseWorkout.Service.DBService.Firebase;
 using FirebaseWorkout.Views;
 using Microsoft.Maui.Controls;
 using System;
@@ -107,8 +108,7 @@ namespace FirebaseWorkout.ViewModels
 				(App.Current as App)!.CurrentUser = user;
 
 				// Navigate to Main Page
-				Application.Current!.Windows[0].Page = new AppShell();
-			
+				Application.Current!.Windows[0].Page = new AppShell();		
 			}
 			catch (Exception ex)
 			{

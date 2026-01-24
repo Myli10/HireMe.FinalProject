@@ -17,14 +17,14 @@ using System.Threading.Tasks;
 
 namespace FirebaseWorkout.Service
 {
-	public class FirebaseRealtimeService : IDBAccessService
+	public class FirebaseRealtimeService2 
 	{		
 		private FirebaseAuthClient? _authClient;
 		private FirebaseClient? _firebaseClient;
 		private IAppLogger _appLogger;
 		
 
-		public FirebaseRealtimeService(IAppLogger appLogger)
+		public FirebaseRealtimeService2(IAppLogger appLogger)
 		{
 			_appLogger = appLogger;
 
@@ -78,6 +78,19 @@ namespace FirebaseWorkout.Service
 				_appLogger.LogDebug($"SignIn failed: {userEmail} {userPassword}, {ex.Message}");
 				throw new Exception($"SignIn failed!");
 			}			
+		}
+		public async Task<AppUser> CreateUser(AppUser user)
+		{
+			string errorMessage = string.Empty;
+			try
+			{
+				var userId = await CreateUserAuth
+			}
+			catch (Exception)
+			{
+
+				throw;
+			}
 		}
 		public async Task<string?> CreateUserAuth(string userEmail, string userPassword)
 		{

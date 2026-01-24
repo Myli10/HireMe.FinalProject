@@ -1,0 +1,15 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace FirebaseWorkout.Service.DBService.Firebase
+{
+	public interface IAuthService
+	{
+		Task<string> SignIn(string usreEmail, string userPassword);
+		Task<object> CreateAuth(string email, string password);
+		Task<bool> RemoveAuth(string userId);
+	}
+}

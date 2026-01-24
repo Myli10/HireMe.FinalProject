@@ -159,6 +159,16 @@
                         TextColor="Aquamarine" />
 
                 </HorizontalStackLayout>
+
+                <!--  Error Message  -->
+                <Label
+                    Margin="0,10,0,0"
+                    FontSize="16"
+                    HorizontalTextAlignment="Center"
+                    IsVisible="{Binding SignUpMessageVisible}"
+                    Text="{Binding ErrorMessage}"
+                    TextColor="#ff4dd2" />
+
             </VerticalStackLayout>
         </Grid>
 
