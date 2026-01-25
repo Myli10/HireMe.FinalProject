@@ -55,43 +55,38 @@ namespace FirebaseWorkout.ViewModels
 			}
 		}
 
+		
 		[RelayCommand]
-		private async Task Add()
+		private async Task Settings()
 		{
-			await _alertService.ShowAlertAsync("Firebase App", "Add User","Ok");
-		}
-
-		[RelayCommand]
-		private async Task Remove()
-		{
-			bool confirm = await Shell.Current.DisplayAlert("Firebase App", "Remove User?", "Yes","No");
+			//Move to user account page
 		}
 
 		///////////////////////////////////////////////////////////////////`
 		private void SubscribeToDbUpdates()
 		{
-			//if (_dbSubscription != null) return;
+			if (_dbSubscription != null) return;
 
-			//_dbSubscription = (_dbService as FirebaseRealtimeService)!.SubscribeToUserChanges()
-			//	.Subscribe(item =>
-			//	{
-			//		//Update UI on main thread
-			//		//Shell.Current.Dispatcher.Dispatch(() =>
-			//		MainThread.BeginInvokeOnMainThread(() =>
-			//		{
-			//			if (item.EventType == FirebaseEventType.InsertOrUpdate)
-			//			{
-			//				AddOrUpdateUser(item.Object);
-			//			}
-			//			else if (item.EventType == FirebaseEventType.Delete)
-			//			{
-			//				// משתמשים ב-Key למחיקה בטוחה
-			//				RemoveUser(item.Key);
-			//			}
-			//			FillUsersList();
-			//		});
-			//	},
-			//	ex => Debug.WriteLine($"Error: {ex.Message}"));
+			_dbSubscription = (_dbService as FirebaseUsersRepository)!.SubscribeToUserChanges()
+				.Subscribe(item =>
+				{
+					//Update UI on main thread
+					//Shell.Current.Dispatcher.Dispatch(() =>
+					MainThread.BeginInvokeOnMainThread(() =>
+					{
+						if (item.EventType == FirebaseEventType.InsertOrUpdate)
+						{
+							AddOrUpdateUser(item.Object);
+						}
+						else if (item.EventType == FirebaseEventType.Delete)
+						{
+							// משתמשים ב-Key למחיקה בטוחה
+							RemoveUser(item.Key);
+						}
+						FillUsersList();
+					});
+				},
+				ex => Debug.WriteLine($"Error: {ex.Message}"));
 		}
 
 		private void AddOrUpdateUser(AppUser item)
@@ -111,32 +106,13 @@ namespace FirebaseWorkout.ViewModels
 
 		private void RemoveUser(string userId)
 		{
+			//bool confirm = await Shell.Current.DisplayAlert("Firebase App", "Remove User?", "Yes","No");
 			var item = _allUsers.Where(u => u.Id == userId).FirstOrDefault();
 			if (item != null)
 			{
 				_allUsers.Remove(item);
 			}
-		}
-
-		private async void GetUsersListFromDB(object obj)
-		{
-			//IsBusy = true; // Set IsBusy to true to indicate loading state
-			//			   // This command can be used to fetch all users from the database
-			//			   // For example, it could be bound to a button to refresh the user list
-			//var list = await (_dbService as FirebaseRealtimeService)!.GetAllUserAsync();
-
-
-			//if(list.Count > 0)
-			//{
-			//	_allUsers.Clear();
-			//	foreach (var user in list) _allUsers.Add(user);
-			//	FillUsersList();
-			//}
-			//else
-			//	Users = "No users found.";
-
-			//IsBusy = false; // Set IsBusy to false after loading is complete			
-		}
+		} 
 
 		private void FillUsersList()
 		{

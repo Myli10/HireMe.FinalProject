@@ -1,5 +1,6 @@
 ﻿using Firebase.Database;
 using Firebase.Database.Query;
+using Firebase.Database.Streaming;
 using FirebaseWorkout.Model;
 using System;
 using System.Collections.Generic;
@@ -55,17 +56,14 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 				throw new Exception("SignUp new user failed!");
 			}
 		}
-
 		public void DeleteAsync(AppUser appUser)
 		{
 			throw new NotImplementedException();
 		}
-
 		public List<AppUser> GetAllAsync()
 		{
 			throw new NotImplementedException();
 		}
-
 		public async Task<AppUser> GetUserByIdAsync(string userId)
 		{
 			string errorMessage = string.Empty;
@@ -131,7 +129,6 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 			//	userMessage = "הנתיב בבסיס הנתונים לא נמצא.";
 			//}
 		}
-
 		public void UpdateAsync(AppUser appUser)
 		{
 			throw new NotImplementedException();
@@ -160,6 +157,49 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 				_appLogger.LogDebug($"RealTimeDB SignUp failed: {ex.Message}");
 				throw new Exception("RealTimeDB add new user failed");
 			}
+		}
+		public async Task<List<AppUser>> GetAllUserAsync()
+		{
+			try
+			{
+				var users = await _firebaseClient!
+					.Child("users")
+					.OnceAsync<AppUser>();
+
+				//users - collection of Firebase objects => Convert to List<AppUser>
+				return users.Select(u => new AppUser()
+				{
+					Id = u.Object.Id,
+					FirstName = u.Object.FirstName,
+					LastName = u.Object.LastName,
+					UserEmail = u.Object.UserEmail,
+					UserPassword = u.Object.UserPassword,
+					RegDate = u.Object.RegDate,
+					UBDate = u.Object.UBDate,
+					IsAdmin = u.Object.IsAdmin
+				}).ToList();
+			}
+			catch (FirebaseException ex)
+			{
+				_appLogger.LogDebug($"GetAllUsers failed: {ex.Message}");
+				return new List<AppUser>();
+			}
+		}
+		public IObservable<FirebaseEvent<AppUser>> SubscribeToUserChanges()
+		{
+			try
+			{
+				return _firebaseClient!
+				.Child("users")
+				.AsObservable<AppUser>();
+				//.ObserveOn(System.Reactive.Concurrency.Scheduler.Default);
+			}
+			catch (Exception ex)
+			{
+				_appLogger.LogError("SubscribeToUserChanges failed: " + ex.Message);
+				throw new Exception("SubscribeToUserChanges failed!");
+			}
+			
 		}
 	}
 }

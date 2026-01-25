@@ -23,9 +23,9 @@ namespace FirebaseWorkout.Service
 		public void LogError(string message)
 		{
 #if ANDROID
-					Android.Util.Log.Error(TAG,message);
+			Android.Util.Log.Error(TAG,message);
 #endif
-			Debug.WriteLine($"Error {TAG}: {message}");
+			//Debug.WriteLine($"Error {TAG}: {message}");
 		}
 	}
 }
