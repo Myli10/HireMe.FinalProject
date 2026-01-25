@@ -7,12 +7,13 @@ using System.Threading.Tasks;
 
 namespace FirebaseWorkout.Service.DBService
 {
-	public interface IUsersRepository
+	public interface IAppUserRepository
 	{
-		string CreateAsync(AppUser appUser);
+		Task<string> CreateAsync(AppUser appUser);
 		void UpdateAsync(AppUser appUser);
 		void DeleteAsync(AppUser appUser);
-		AppUser GetByIdAsync(string id);
+		Task<AppUser> SignInAsync(string userEmail, string userPassword);
+		Task<AppUser> GetUserByIdAsync(string userId);
 		List<AppUser> GetAllAsync();
 	}
 }

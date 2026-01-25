@@ -1,4 +1,6 @@
-﻿using FirebaseWorkout.Model;
+﻿using Firebase.Database;
+using Firebase.Database.Query;
+using FirebaseWorkout.Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,24 +9,51 @@ using System.Threading.Tasks;
 
 namespace FirebaseWorkout.Service.DBService.Firebase
 {
-	public class FirebaseUsersRepository : IUsersRepository
+	public class FirebaseUsersRepository : FirebaseRealtimeService, IAppUserRepository
 	{
 		private IAuthService _authService;		
 		private IAppLogger _appLogger;
-		private FirebaseRealtimeService _firebaseRealtimeService;
 
-		public FirebaseUsersRepository(IAuthService authService, 
-										FirebaseRealtimeService firebaseRealtimeService,
-										IAppLogger appLogger)
+		public FirebaseUsersRepository(IAuthService authService, IAppLogger appLogger)
 		{
 			_authService = authService;
-			_firebaseRealtimeService = firebaseRealtimeService;
 			_appLogger = appLogger;
 		}
 
-		public string CreateAsync(AppUser appUser)
+		public async Task<AppUser> SignInAsync(string userEmail, string userPassword)
 		{
-			throw new NotImplementedException();
+			try
+			{
+				string userId = await _authService.SignIn(userEmail, userPassword);
+				AppUser appUser = await GetUserByIdAsync(userId);
+				return appUser;
+			}
+			catch (Exception ex)
+			{
+				_appLogger.LogDebug($"FirebaseUsersRepository SignIn failed: {ex.Message}");
+				if (!ex.Message.Contains("Incorrect email or password"))
+					throw new Exception("SignIn failed!");
+
+				throw new Exception(ex.Message);
+			}
+		}
+		public async Task<string> CreateAsync(AppUser appUser)
+		{
+			try
+			{
+				string userId = await _authService.CreateAuth(appUser.UserEmail!, appUser.UserPassword!);
+				appUser.Id = userId;
+				await RegisterAppUser(appUser);
+				return userId;
+			}
+			catch (Exception ex)
+			{
+				_appLogger.LogDebug($"FirebaseUsersRepository SignIn failed: {ex.Message}");
+				if (!ex.Message.Contains("RealTimeDB"))
+					throw new Exception(ex.Message);
+
+				throw new Exception("SignUp new user failed!");
+			}
 		}
 
 		public void DeleteAsync(AppUser appUser)
@@ -37,14 +66,100 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 			throw new NotImplementedException();
 		}
 
-		public AppUser GetByIdAsync(string id)
+		public async Task<AppUser> GetUserByIdAsync(string userId)
 		{
-			throw new NotImplementedException();
+			string errorMessage = string.Empty;
+			try
+			{
+				var user = await _firebaseClient!
+					.Child("users")
+					.Child(userId) //using Firebase.Database.Query;
+					.OnceSingleAsync<AppUser>();
+
+				return user;
+			}
+			catch (FirebaseException ex)
+			{
+				if (ex.Message.Contains("401") || ex.Message.Contains("Permission denied"))
+				{
+					errorMessage = "GetUserByIdAsync failed: Permissions denied!";
+				}
+				else if (ex.Message.Contains("404"))
+				{
+					errorMessage = "GetUserByIdAsync failed: Wrong db path!";
+				}
+				else
+				{
+					errorMessage = "GetUserByIdAsync failed: Unknown exception!";
+				}
+
+				_appLogger.LogDebug($"FirebaseUsersRepository {errorMessage}");
+				throw new Exception(errorMessage);
+			}
+			catch (Exception ex)
+			{			
+				throw new Exception($"FirebaseUsersRepository GetUserByIdAsync failed! {ex.Message}");
+			}
+
+			//var users = await  
+			//.Child("Users")
+			//.OrderBy("Id")
+			//.EqualTo(userId)
+			//.OnceAsync<AppUser>();
+
+			//	להגדיר ב-Firebase Console תחת לשונית Rules אינדקס לשדה Id:
+			//			{
+			//				"rules": {
+			//					"Users": {
+			//						".indexOn": ["Id"]
+			//					}
+			//				}
+			//			}	
+
+			// מדפיס את תוכן התשובה מהשרת - כאן תראה את הסיבה האמיתית
+			//Debug.WriteLine($"Database Error Content: {ex.ResponseContent}");
+			//Debug.WriteLine($"Database Error Message: {ex.Message}");
+
+			//string userMessage = "אירעה שגיאה בתקשורת עם בסיס הנתונים.";
+
+			//if (ex.Message.Contains("401") || ex.ResponseContent.Contains("Permission denied"))
+			//{
+			//	userMessage = "אין לך הרשאות לבצע את הפעולה הזו (בדוק את ה-Rules).";
+			//}
+			//else if (ex.Message.Contains("404"))
+			//{
+			//	userMessage = "הנתיב בבסיס הנתונים לא נמצא.";
+			//}
 		}
 
 		public void UpdateAsync(AppUser appUser)
 		{
 			throw new NotImplementedException();
+		}
+		public async Task RegisterAppUser(AppUser appUser)
+		{
+			try
+			{
+				await _firebaseClient!
+			   .Child("users")
+			   .Child(appUser.Id)
+			   .PutAsync(new AppUser()
+			   {
+				   Id = appUser.Id,
+				   FirstName = appUser.FirstName,
+				   LastName = appUser.LastName,
+				   UserEmail = appUser.UserEmail,
+				   UserPassword = appUser.UserPassword,
+				   RegDate = appUser.RegDate,
+				   UBDate = appUser.UBDate,
+				   IsAdmin = appUser.IsAdmin
+			   });				
+			}
+			catch (Exception ex)
+			{
+				_appLogger.LogDebug($"RealTimeDB SignUp failed: {ex.Message}");
+				throw new Exception("RealTimeDB add new user failed");
+			}
 		}
 	}
 }

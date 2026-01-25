@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Firebase.Auth;
 using FirebaseWorkout.Helper;
 using FirebaseWorkout.Model;
+using FirebaseWorkout.Service.DBService;
 using FirebaseWorkout.Service.DBService.Firebase;
 using FirebaseWorkout.Views;
 using System;
@@ -18,7 +19,7 @@ namespace FirebaseWorkout.ViewModels
 	public partial class SignUpViewModel : ObservableObject
 	{
 		private AppUser? newUser;		
-		private readonly IDBAccessService _dbService;
+		private readonly IAppUserRepository _dbService;
 
 		private string _fName;
 		private string _lName;
@@ -113,7 +114,7 @@ namespace FirebaseWorkout.ViewModels
 
 		#endregion
 
-		public SignUpViewModel(IDBAccessService dbService) 
+		public SignUpViewModel(IAppUserRepository dbService) 		
 		{
 			_isBusy = false;
 			_dbService = dbService;
@@ -140,7 +141,7 @@ namespace FirebaseWorkout.ViewModels
 
 			try
 			{
-				newUser = await (_dbService as FirebaseRealtimeService)!.CreateUser(newUser);
+				newUser.Id = await _dbService!.CreateAsync(newUser);
 				IsBusy = false;
 
 				//Set CurrentUser
@@ -153,53 +154,6 @@ namespace FirebaseWorkout.ViewModels
 			{
 				IsBusy = false;
 				ShowErrorMessage(ex.Message);
-			}
-		}
-		private async void SignUp2()
-		{
-			IsBusy = true;
-			string? userId = await _dbService.CreateUserAuth(UEmail!, UPassword!);
-			
-			if (userId != null) //Create Auth Success
-			{
-				RegisterUserInDB(userId);				
-			}
-			else
-			{
-				IsBusy = false;
-				//Toast.MakeText(this, "SignIn Process failed", ToastLength.Short).Show();
-			}	
-		}
-
-		private async void RegisterUserInDB(string userId)
-		{
-			newUser = new AppUser()
-			{
-				Id = userId,
-				FirstName = FName,
-				LastName = LName,
-				UserEmail = UEmail,
-				UserPassword = UPassword,
-				UserMobile = UMobile,		
-				RegDate = DateTime.Now.ToShortDateString(),
-				UBDate = DateTime.Now.ToShortDateString()
-			};
-
-			var result = await (_dbService as FirebaseRealtimeService)!.RegisterAppUser(newUser);
-
-			if (result) //Create user in Realtime DB success
-			{
-				IsBusy = false;
-				//Log.Debug(TAG, $"Realtime create user success: {Email}");
-				//Set CurrentUser
-				(App.Current as App)!.CurrentUser = newUser;
-				Application.Current!.Windows[0].Page = new AppShell();
-			}
-			else
-			{
-				IsBusy = false;
-				//Toast.MakeText(this, "SignIn Process failed", ToastLength.Short).Show();
-				//Username = "Register failed";
 			}
 		}
 
@@ -240,6 +194,5 @@ namespace FirebaseWorkout.ViewModels
 			SignUpMessageVisible = true;
 			ErrorMessage = message;
 		}
-
 	}
 }

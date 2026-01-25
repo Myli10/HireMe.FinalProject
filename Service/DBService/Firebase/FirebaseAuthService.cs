@@ -11,9 +11,12 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 	internal class FirebaseAuthService : IAuthService
 	{
 		private FirebaseAuthClient? _authClient;
+		private IAppLogger _logger;
 
-		public FirebaseAuthService()
+		public FirebaseAuthService(IAppLogger logger)
 		{
+			_logger = logger;
+
 			// Initialize Firebase Authentication Client
 			var config = new FirebaseAuthConfig()
 			{
@@ -26,6 +29,7 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 				//UserRepository = new FileUserRepository("AppCurrentUser") //Save login status localy
 			};
 			_authClient = new FirebaseAuthClient(config);
+			_logger = logger;
 		}
 
 		public async Task<string> SignIn(string userEmail, string userPassword)
@@ -41,24 +45,69 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 				if (ex.Message.Contains("INVALID_LOGIN_CREDENTIALS"))
 				{
 					errorMessage = "Incorrect email or password!"; //"אימייל או סיסמה אינם נכונים";
+					_logger.LogDebug($" SignInAuth failed: {userEmail} {userPassword}, {errorMessage}");
 				}
 				else
 				{
-					errorMessage = "Unknown exception!";
+					errorMessage = "SignInAuth failed: Unknown exception!";
+					_logger.LogDebug($"SignInAuth failed: {userEmail} {userPassword}, Unknown exception!");
 				}
 				throw new Exception(errorMessage);
 			}
 			catch (Exception ex)
 			{
-				throw new Exception($"FirebaseAuthService failed! " + ex.Message);
+				_logger.LogDebug($"SignInAuth failed: {userEmail} {userPassword}, {ex.Message}");
+				throw new Exception("SignIn failed!");
 			}
 
-		}
-		public Task<object> CreateAuth(string email, string password)
+		}		
+		public async Task<string> CreateAuth(string userEmail, string userPassword)
 		{
-			throw new NotImplementedException();
-		}
+			try
+			{
+				await _authClient!.CreateUserWithEmailAndPasswordAsync(userEmail, userPassword);
+				_logger.LogDebug($"AppUser Auth {userEmail} created successfully");
+				return _authClient.User.Uid;
+			}
+			catch (FirebaseAuthException ex)
+			{
+				string errorMessage = string.Empty;
 
+				if (ex.Message.Contains("INVALID_EMAIL")) //Email failed validation - not real email
+				{
+					errorMessage = "Invalid email adress!";
+				}
+				if (ex.Message.Contains("EMAIL_EXISTS"))
+				{
+					errorMessage = "This email already exists!";
+				}
+				if (ex.Message.Contains("WEAK_PASSWORD"))
+				{
+					errorMessage = "Weak password!";
+				}
+
+				_logger.LogDebug($"CreateUserAuth failed: {ex.Message}");
+				throw new Exception(errorMessage);
+
+				//// Exception reason
+				//AuthErrorReason reason = ex.Reason;
+
+				//string errorMessage = reason switch
+				//{
+				//	AuthErrorReason.InvalidEmailAddress => "Error: Incorrect email adress", // "כתובת האימייל לא תקינה",
+				//	AuthErrorReason.WrongPassword => "Error: Incorrect password", // "סיסמה שגויה",					
+				//	AuthErrorReason.EmailExists => "Error: This email allready exist", //"האימייל כבר רשום במערכת",
+				//	_ => "Error: Unknown exception" // "אירעה שגיאה לא ידועה"
+				//};
+
+				//_appLogger.LogDebug($"Firebase Auth creation failed: {errorMessage}");				
+			}
+			catch (Exception ex)
+			{
+				_logger.LogDebug($"CreateUserAuth failed: {ex.Message}");
+				return "SignUp new user failed!";
+			}
+		}
 		public Task<bool> RemoveAuth(string userId)
 		{
 			throw new NotImplementedException();

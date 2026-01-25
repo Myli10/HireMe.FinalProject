@@ -2,6 +2,7 @@
 using Firebase.Auth.Providers;
 using Firebase.Auth.Repository;
 using FirebaseWorkout.Service;
+using FirebaseWorkout.Service.DBService;
 using FirebaseWorkout.Service.DBService.Firebase;
 using Microsoft.Extensions.Logging;
 
@@ -20,17 +21,6 @@ namespace FirebaseWorkout
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold"); 
 					fonts.AddFont("MaterialIcons-Regular.ttf", "MaterialIcons");
 				});
-
-            //builder.Services.AddSingleton(new FirebaseAuthClient(new FirebaseAuthConfig()
-            //{
-            //    ApiKey = "AIzaSyBfuUKAoRD0bMJvqgh8sxV5DuOAgSMjIp4",
-            //    AuthDomain = "big17datafb.firebaseapp.com",
-            //    Providers = new FirebaseAuthProvider[]
-            //        {
-            //            new EmailProvider()
-            //        },
-            //    UserRepository = new FileUserRepository("AppCurrentUser")
-            //}));
 
             #region Dependency Injection for Views, ViewModels and Services
             builder.RegisterViews()
@@ -65,7 +55,8 @@ namespace FirebaseWorkout
         {
             builder.Services.AddSingleton<IAppLogger,LogService>();
             builder.Services.AddSingleton<IAlertService, AlertService>();
-            builder.Services.AddSingleton<IDBAccessService,FirebaseRealtimeService>();
+            builder.Services.AddSingleton<IAuthService, FirebaseAuthService>();
+            builder.Services.AddTransient<IAppUserRepository, FirebaseUsersRepository>();
             return builder;
         }
     }

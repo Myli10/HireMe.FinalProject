@@ -1,9 +1,11 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Firebase.Auth;
+using Firebase.Auth.Repository;
 using FirebaseWorkout.Helper;
 using FirebaseWorkout.Model;
 using FirebaseWorkout.Service;
+using FirebaseWorkout.Service.DBService;
 using FirebaseWorkout.Service.DBService.Firebase;
 using FirebaseWorkout.Views;
 using Microsoft.Maui.Controls;
@@ -20,8 +22,7 @@ namespace FirebaseWorkout.ViewModels
 	public partial class SignInViewModel : ObservableObject
 	{
 		private readonly Page _page;
-		private readonly IAppLogger _logger;
-		private readonly IDBAccessService _dbService;
+		private readonly IAppUserRepository _dbService;
 
 		private string _userEmail;
 		private string _userPassword;
@@ -83,25 +84,25 @@ namespace FirebaseWorkout.ViewModels
 
 		public ICommand SignInCommand { get; }
 
-		public SignInViewModel(SignUpView view, IDBAccessService dbService, IAppLogger logger)
+		public SignInViewModel(SignUpView view, IAppUserRepository dbService)
 		{
 			_page = view;
 			_isBusy = false;			
-			_dbService = dbService;
+			_dbService = dbService;			
 			_isDebugMode = true;
 			_entryAsPassword = true;
 			_passwordIconCode = FontHelper.OPEN_EYE_ICON;
 			SignInCommand = new Command(SignIn, () =>
-				!(string.IsNullOrEmpty(UserEmail) || string.IsNullOrEmpty(UserPassword)));
-			_logger = logger;			
+				!(string.IsNullOrEmpty(UserEmail) || string.IsNullOrEmpty(UserPassword)));						
 		}
+
 		private async void SignIn()
 		{
 			//Show Progress Bar
 			IsBusy = true;
 			try
 			{
-				var user = await _dbService.SignIn(UserEmail!, UserPassword!);
+				var user = await _dbService.SignInAsync(UserEmail!, UserPassword!);
 
 				IsBusy = false;
 				//Set CurrentUser

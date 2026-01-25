@@ -79,19 +79,6 @@ namespace FirebaseWorkout.Service
 				throw new Exception($"SignIn failed!");
 			}			
 		}
-		public async Task<AppUser> CreateUser(AppUser user)
-		{
-			string errorMessage = string.Empty;
-			try
-			{
-				var userId = await CreateUserAuth
-			}
-			catch (Exception)
-			{
-
-				throw;
-			}
-		}
 		public async Task<string?> CreateUserAuth(string userEmail, string userPassword)
 		{
 			try

@@ -15,7 +15,6 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 		{
 			_firebaseClient = new FirebaseClient("https://big17datafb-default-rtdb.europe-west1.firebasedatabase.app/");
 		}
-
 		public string Info()
 		{
 			return "Type: Google Firebase RealTime Database client";

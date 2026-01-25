@@ -4,6 +4,7 @@ using Firebase.Auth;
 using Firebase.Database.Streaming;
 using FirebaseWorkout.Model;
 using FirebaseWorkout.Service;
+using FirebaseWorkout.Service.DBService;
 using FirebaseWorkout.Service.DBService.Firebase;
 using System;
 using System.Collections.Generic;
@@ -17,7 +18,7 @@ namespace FirebaseWorkout.ViewModels
 	public partial class MainPageViewModel: ObservableObject
 	{
 		private readonly IAlertService _alertService;
-		private readonly IDBAccessService _dbService;
+		private readonly IAppUserRepository _dbService;
 		
 		IDisposable? _dbSubscription; // Cancel subscription to db updates when not needed
 
@@ -34,7 +35,7 @@ namespace FirebaseWorkout.ViewModels
 
 		//public Command? GetAllUsersCommand { get { return new Command(GetUsersListFromDB); } }
 	
-		public MainPageViewModel(IAlertService alertService, IDBAccessService dbService)
+		public MainPageViewModel(IAlertService alertService, IAppUserRepository dbService)
 		{
 			_alertService = alertService;
 			_dbService = dbService;
@@ -69,28 +70,28 @@ namespace FirebaseWorkout.ViewModels
 		///////////////////////////////////////////////////////////////////`
 		private void SubscribeToDbUpdates()
 		{
-			if (_dbSubscription != null) return;
+			//if (_dbSubscription != null) return;
 
-			_dbSubscription = (_dbService as FirebaseRealtimeService)!.SubscribeToUserChanges()
-				.Subscribe(item =>
-				{
-					//Update UI on main thread
-					//Shell.Current.Dispatcher.Dispatch(() =>
-					MainThread.BeginInvokeOnMainThread(() =>
-					{
-						if (item.EventType == FirebaseEventType.InsertOrUpdate)
-						{
-							AddOrUpdateUser(item.Object);
-						}
-						else if (item.EventType == FirebaseEventType.Delete)
-						{
-							// משתמשים ב-Key למחיקה בטוחה
-							RemoveUser(item.Key);
-						}
-						FillUsersList();
-					});
-				},
-				ex => Debug.WriteLine($"Error: {ex.Message}"));
+			//_dbSubscription = (_dbService as FirebaseRealtimeService)!.SubscribeToUserChanges()
+			//	.Subscribe(item =>
+			//	{
+			//		//Update UI on main thread
+			//		//Shell.Current.Dispatcher.Dispatch(() =>
+			//		MainThread.BeginInvokeOnMainThread(() =>
+			//		{
+			//			if (item.EventType == FirebaseEventType.InsertOrUpdate)
+			//			{
+			//				AddOrUpdateUser(item.Object);
+			//			}
+			//			else if (item.EventType == FirebaseEventType.Delete)
+			//			{
+			//				// משתמשים ב-Key למחיקה בטוחה
+			//				RemoveUser(item.Key);
+			//			}
+			//			FillUsersList();
+			//		});
+			//	},
+			//	ex => Debug.WriteLine($"Error: {ex.Message}"));
 		}
 
 		private void AddOrUpdateUser(AppUser item)
@@ -119,22 +120,22 @@ namespace FirebaseWorkout.ViewModels
 
 		private async void GetUsersListFromDB(object obj)
 		{
-			IsBusy = true; // Set IsBusy to true to indicate loading state
-						   // This command can be used to fetch all users from the database
-						   // For example, it could be bound to a button to refresh the user list
-			var list = await (_dbService as FirebaseRealtimeService)!.GetAllUserAsync();
+			//IsBusy = true; // Set IsBusy to true to indicate loading state
+			//			   // This command can be used to fetch all users from the database
+			//			   // For example, it could be bound to a button to refresh the user list
+			//var list = await (_dbService as FirebaseRealtimeService)!.GetAllUserAsync();
 
 
-			if(list.Count > 0)
-			{
-				_allUsers.Clear();
-				foreach (var user in list) _allUsers.Add(user);
-				FillUsersList();
-			}
-			else
-				Users = "No users found.";
+			//if(list.Count > 0)
+			//{
+			//	_allUsers.Clear();
+			//	foreach (var user in list) _allUsers.Add(user);
+			//	FillUsersList();
+			//}
+			//else
+			//	Users = "No users found.";
 
-			IsBusy = false; // Set IsBusy to false after loading is complete			
+			//IsBusy = false; // Set IsBusy to false after loading is complete			
 		}
 
 		private void FillUsersList()

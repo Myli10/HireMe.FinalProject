@@ -9,7 +9,7 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 	public interface IAuthService
 	{
 		Task<string> SignIn(string usreEmail, string userPassword);
-		Task<object> CreateAuth(string email, string password);
+		Task<string> CreateAuth(string email, string password);
 		Task<bool> RemoveAuth(string userId);
 	}
 }
