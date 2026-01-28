@@ -1,12 +1,100 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="FirebaseWorkout.Views.AccountView"
-             Title="AccountView">
-    <VerticalStackLayout>
-        <Label 
-            Text="Welcome to ccount Page!"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+<ContentPage
+    x:Class="FirebaseWorkout.Views.AccountView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="AccountView">
+
+    <ContentPage.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Offset="0.0" Color="#C6426E" />
+            <GradientStop Offset="1.0" Color="#642B73" />
+        </LinearGradientBrush>
+    </ContentPage.Background>
+
+    <Grid ColumnDefinitions="*,8*,*" RowDefinitions="1.5*,4*,*">
+
+        <!--  כותרת  -->
+        <HorizontalStackLayout
+            Grid.Column="1"
+            HorizontalOptions="Center"
+            VerticalOptions="Center">
+        
+            <Label
+                FontSize="24"
+                Text="Account Details"
+                TextColor="Wheat" />
+
+        </HorizontalStackLayout>
+        <VerticalStackLayout Grid.Row="1" Grid.Column="1">
+
+            <!--  שדה שם פרטי  -->
+            <Border
+                Margin="0,0,0,10"
+                Padding="10"
+                Stroke="#ccc"
+                StrokeShape="RoundRectangle 8"
+                StrokeThickness="1">
+
+                <Entry                   
+                    FontSize="18"
+                    Placeholder="First Name"
+                    TextColor="Wheat" />
+
+            </Border>
+            <!--  שדה שם משפחה  -->
+            <Border
+                Margin="0,0,0,10"
+                Padding="10"
+                Stroke="#ccc"
+                StrokeShape="RoundRectangle 8"
+                StrokeThickness="1">
+
+                <Entry                  
+                    FontSize="18"
+                    Placeholder="Last Name"
+                    TextColor="Wheat" />
+
+            </Border>
+            <!--  שדה דואל  -->
+            <Border
+                Margin="0,0,0,10"
+                Padding="10"
+                Stroke="#ccc"
+                StrokeShape="RoundRectangle 8"
+                StrokeThickness="1">
+
+                <Entry                   
+                    FontSize="18"
+                    Keyboard="Email"
+                    Placeholder="Email"
+                    TextColor="Wheat" />
+
+            </Border>
+            <!--  שדה מספר נייד  -->
+            <Border
+                Margin="0,0,0,10"
+                Padding="10"
+                Stroke="#ccc"
+                StrokeShape="RoundRectangle 8"
+                StrokeThickness="1">
+
+                <Entry                   
+                    FontSize="18"
+                    Keyboard="Telephone"
+                    Placeholder="Mobile"
+                    TextColor="Wheat" />
+
+            </Border>
+            <!--  כפתור כניסה  -->
+            <Button
+                CornerRadius="8"
+                FontSize="20"
+                HeightRequest="70"
+                Text="Update"
+                TextColor="White" />
+            
+        </VerticalStackLayout>
+    </Grid>
+
 </ContentPage>

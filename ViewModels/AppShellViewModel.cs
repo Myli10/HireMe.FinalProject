@@ -44,7 +44,7 @@ namespace FirebaseWorkout.ViewModels
 		private void Logout()
 		{
 			(App.Current as App)!.CurrentUser = null;
-			Application.Current.Windows[0].Page = _page;
+			Application.Current.Windows[0].Page = new NavigationPage(_page);
 		}
 
 		[RelayCommand]

@@ -2,12 +2,14 @@
 using CommunityToolkit.Mvvm.Input;
 using Firebase.Auth;
 using Firebase.Database.Streaming;
+using FirebaseWorkout.Helper;
 using FirebaseWorkout.Model;
 using FirebaseWorkout.Service;
 using FirebaseWorkout.Service.DBService;
 using FirebaseWorkout.Service.DBService.Firebase;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -23,9 +25,19 @@ namespace FirebaseWorkout.ViewModels
 
 		IDisposable? _dbSubscription; // Cancel subscription to db updates when not needed
 		private List<AppUser> _allUsers = new(); //List of users to be displayed
+		public ObservableCollection<AppUser> AllUsers { get; set; }
+
+		[ObservableProperty]
+		private AppUser? _selectedUser;
 
 		[ObservableProperty]
 		private bool _isBusy;
+
+		[ObservableProperty]
+		private string _filterIcon;
+
+		[ObservableProperty]
+		private string _searchText;
 
 		//public Command? GetAllUsersCommand { get { return new Command(GetUsersListFromDB); } }
 
@@ -33,13 +45,43 @@ namespace FirebaseWorkout.ViewModels
 		{
 			_appLogger = appLogger;
 			_alertService = alertService;
-			_dbService = dbService;			
+			_dbService = dbService;		
+			FilterIcon = FontHelper.FILTER_ON_ICON;
+			AllUsers = new ObservableCollection<AppUser>();
 		}
 
-		///////////////////////////////////////////////////////////////////`
-		private void SubscribeToDbUpdates()
+		///////////////////////////////////////////////////////////////////
+
+		[RelayCommand]
+		private void ClearFilter()
 		{
-			if (_dbSubscription != null) return;
+			throw new NotImplementedException();
+		}
+
+		[RelayCommand]
+		private void Search()
+		{
+			throw new NotImplementedException();
+		}
+
+		[RelayCommand]
+		private async Task NavigateToAccountPage()
+		{
+			if (SelectedUser != null)
+			{
+				Dictionary<string, object> param = new Dictionary<string, object>();
+				param.Add("selectedUser", SelectedUser);
+				await Shell.Current.GoToAsync("AccountView", param);
+			}
+			else
+			{
+				// Handle the case where user is null, if necessary
+			}
+		}
+
+		private async Task SubscribeToDbUpdates()
+		{
+			if (_dbSubscription != null) CancelDbSubscription();
 
 			_dbSubscription = (_dbService as FirebaseUsersRepository)!.SubscribeToUserChanges()
 				.Subscribe(item =>
@@ -57,10 +99,19 @@ namespace FirebaseWorkout.ViewModels
 							// משתמשים ב-Key למחיקה בטוחה
 							RemoveUser(item.Key);
 						}
-						//FillUsersList();
+						FillUsersList();
 					});
 				},
 				ex => _appLogger.LogDebug($"Error: {ex.Message}"));
+		}
+
+		private void FillUsersList()
+		{
+			AllUsers.Clear(); // Clear the existing collection
+			foreach (var user in _allUsers)
+			{
+				AllUsers.Add(user); // Add each user to the ObservableCollection
+			}			
 		}
 
 		private void AddOrUpdateUser(AppUser item)
@@ -87,17 +138,17 @@ namespace FirebaseWorkout.ViewModels
 				_allUsers.Remove(item);
 			}
 		}
-
+		
 		private void CancelDbSubscription()
 		{
 			_dbSubscription?.Dispose();
 			_dbSubscription = null;
 		}
 
-		internal void OnAppearing()
-		{
-			//GetAllUsersCommand?.Execute(null); //Load userslist from db
-			SubscribeToDbUpdates(); //Subscribe to db updates
+		internal async void OnAppearing()
+		{										  
+			await SubscribeToDbUpdates(); //Subscribe to db updates			
+			SelectedUser = null!;
 		}
 
 		internal void OnDisappearing()
