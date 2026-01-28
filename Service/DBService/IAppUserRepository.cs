@@ -15,5 +15,6 @@ namespace FirebaseWorkout.Service.DBService
 		Task<AppUser> SignInAsync(string userEmail, string userPassword);
 		Task<AppUser> GetUserByIdAsync(string userId);
 		List<AppUser> GetAllAsync();
+		Task SetToAdmin(string userId);
 	}
 }

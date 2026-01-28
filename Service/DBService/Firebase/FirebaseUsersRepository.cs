@@ -158,6 +158,23 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 				throw new Exception("RealTimeDB add new user failed");
 			}
 		}
+		public async Task SetToAdmin(string userId)
+		{
+			try
+			{
+				await _firebaseClient!
+					.Child("users")
+					.Child(userId)
+					.PatchAsync(new { IsAdmin = true }); // שולח רק את השדה הזה
+
+				_appLogger.LogDebug("User admin status updated successfully.");
+			}
+			catch (Exception ex)
+			{
+				_appLogger.LogDebug($"Error updating field: {ex.Message}");
+				throw new Exception("SetToAdmin failed!");
+			}
+		}
 		public async Task<List<AppUser>> GetAllUserAsync()
 		{
 			try

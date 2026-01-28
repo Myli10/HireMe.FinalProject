@@ -7,20 +7,16 @@
 
     <Grid>
         <VerticalStackLayout>
-            <HorizontalStackLayout>
+            <HorizontalStackLayout HorizontalOptions="Center">
                 <Label
                     Margin="20"
                     FontSize="20"
                     Text="{Binding Name}"
                     TextColor="BlueViolet"
-                    VerticalOptions="Center" />
+                    VerticalOptions="Center"
+                    />
 
-                <Button
-                    Margin="0,20,10,20"
-                    Command="{Binding SignOutCommand}"
-                    Text="Sign Out"
-                    VerticalOptions="Center" />
-
+                <!--  Settings Button - go to account page  -->
                 <Button
                     Margin="0,20,20,20"
                     Command="{Binding SettingsCommand}"
@@ -28,37 +24,18 @@
                     FontSize="20"
                     Text="&#xe8b8;"
                     VerticalOptions="Center" />
+                
             </HorizontalStackLayout>
+
             <Label
                 Margin="20"
-                FontAttributes="Bold"
-                FontSize="16"
-                Text="{Binding Users}" />
+                FontSize="20"
+                Text="Make your greatest app here!"
+                TextColor="CadetBlue"
+                VerticalOptions="Center" 
+                HorizontalOptions="Center"/>
+
         </VerticalStackLayout>
-        <!--  מסך טעינה  -->
-        <Grid
-            HorizontalOptions="Fill"
-            IsVisible="{Binding IsBusy}"
-            VerticalOptions="Fill">
-
-            <!--  מסך טעינה  -->
-            <Grid
-                HorizontalOptions="Fill"
-                IsVisible="{Binding IsBusy}"
-                VerticalOptions="Fill">
-
-                <BoxView
-                    BackgroundColor="LightBlue"
-                    HorizontalOptions="Fill"
-                    Opacity="0.7"
-                    VerticalOptions="Fill" />
-
-                <ActivityIndicator
-                    IsRunning="True"
-                    WidthRequest="100"
-                    Color="Beige" />
-            </Grid>
-        </Grid>
     </Grid>
 
 </ContentPage>

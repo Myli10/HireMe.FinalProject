@@ -86,8 +86,12 @@ namespace FirebaseWorkout.ViewModels
 
 		public SignInViewModel(SignUpView view, IAppUserRepository dbService)
 		{
+			//Debug Mode
+
+			_userEmail = "konstant_z@yahoo.com";
+			_userPassword = "123456";
 			_page = view;
-			_isBusy = false;			
+			_isBusy = false;
 			_dbService = dbService;			
 			_isDebugMode = true;
 			_entryAsPassword = true;
@@ -105,11 +109,13 @@ namespace FirebaseWorkout.ViewModels
 				var user = await _dbService.SignInAsync(UserEmail!, UserPassword!);
 
 				IsBusy = false;
+
 				//Set CurrentUser
 				(App.Current as App)!.CurrentUser = user;
 
-				// Navigate to Main Page
-				Application.Current!.Windows[0].Page = new AppShell();		
+				// Navigate to Main Page of Shell
+				var mainPage = IPlatformApplication.Current!.Services.GetService<AppShell>();
+				Application.Current!.Windows[0].Page = mainPage;		
 			}
 			catch (Exception ex)
 			{

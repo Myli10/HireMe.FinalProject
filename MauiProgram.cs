@@ -37,19 +37,25 @@ namespace FirebaseWorkout
 
         public static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
         {
-            // Register ViewModels for Dependency Injection           
-            builder.Services.AddSingleton<Views.SignInView>();
+            // Register ViewModels for Dependency Injection
+            builder.Services.AddTransient<AppShell>();
+			builder.Services.AddTransient<Views.SignInView>();
             builder.Services.AddSingleton<Views.SignUpView>();
             builder.Services.AddSingleton<Views.MainPageView>();
-            return builder;
+			builder.Services.AddSingleton<Views.AdminView>();
+			builder.Services.AddSingleton<Views.UsersListView>();
+			return builder;
         }
         public static MauiAppBuilder RegisterViewModels(this MauiAppBuilder builder)
         {
-            // Register ViewModels for Dependency Injection           
+            // Register ViewModels for Dependency Injection
+            builder.Services.AddTransient<ViewModels.AppShellViewModel>();
             builder.Services.AddTransient<ViewModels.SignInViewModel>();
             builder.Services.AddTransient<ViewModels.SignUpViewModel>();
             builder.Services.AddTransient<ViewModels.MainPageViewModel>();
-            return builder;
+            builder.Services.AddTransient<ViewModels.AdminViewModel>();
+			builder.Services.AddTransient<ViewModels.UsersListViewModel>();
+			return builder;
         }
         public static MauiAppBuilder RegisterServices(this MauiAppBuilder builder)
         {

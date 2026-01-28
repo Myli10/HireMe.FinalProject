@@ -116,7 +116,7 @@ namespace FirebaseWorkout.ViewModels
 
 		public SignUpViewModel(IAppUserRepository dbService) 		
 		{
-			_isBusy = false;
+			_isBusy = false;			
 			_dbService = dbService;
 			_entryAsPassword = true;
 			_passwordIconCode = FontHelper.OPEN_EYE_ICON;
@@ -148,7 +148,8 @@ namespace FirebaseWorkout.ViewModels
 				(App.Current as App)!.CurrentUser = newUser;
 
 				// Navigate to Main Page
-				Application.Current!.Windows[0].Page = new AppShell();
+				var mainPage = IPlatformApplication.Current!.Services.GetService<AppShell>();
+				Application.Current!.Windows[0].Page = mainPage;
 			}
 			catch (Exception ex)
 			{
