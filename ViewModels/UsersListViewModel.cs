@@ -146,7 +146,9 @@ namespace FirebaseWorkout.ViewModels
 		}
 
 		internal async void OnAppearing()
-		{										  
+		{
+			//Clear existing users list before subscribing to db updates
+			_allUsers.Clear();
 			await SubscribeToDbUpdates(); //Subscribe to db updates			
 			SelectedUser = null!;
 		}

@@ -40,11 +40,11 @@ namespace FirebaseWorkout
             // Register ViewModels for Dependency Injection
             builder.Services.AddTransient<AppShell>();
 			builder.Services.AddTransient<Views.SignInView>();
-            builder.Services.AddSingleton<Views.SignUpView>();
+            builder.Services.AddTransient<Views.SignUpView>();
             builder.Services.AddTransient<Views.MainPageView>();
-			builder.Services.AddSingleton<Views.AdminView>();
-			builder.Services.AddSingleton<Views.UsersListView>();
-            builder.Services.AddSingleton<Views.AccountView>();
+			builder.Services.AddTransient<Views.AdminView>();
+			builder.Services.AddTransient<Views.UsersListView>();
+            builder.Services.AddTransient<Views.AccountView>();
 			return builder;
         }
         public static MauiAppBuilder RegisterViewModels(this MauiAppBuilder builder)

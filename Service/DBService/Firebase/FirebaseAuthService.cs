@@ -1,5 +1,6 @@
 ﻿using Firebase.Auth;
 using Firebase.Auth.Providers;
+using FirebaseWorkout.Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -108,11 +109,31 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 				return "SignUp new user failed!";
 			}
 		}
-		public Task<bool> RemoveAuth(string userId)
+		public async Task RemoveAuth(string userEmail, string userPassword)
+		{
+			try
+			{
+				//1 Authenticate the user to be deleted
+				await _authClient!.SignInWithEmailAndPasswordAsync(userEmail, userPassword);
+				//2 Delete the authenticated user
+				await _authClient.User.DeleteAsync();
+				//3 Re-authenticate the previous logged in user
+				await _authClient!.SignInWithEmailAndPasswordAsync(
+					(App.Current as App)!.CurrentUser!.UserEmail,
+					(App.Current as App)!.CurrentUser!.UserPassword);
+
+				_logger.LogDebug($"User {userEmail} removed from Auth successfully");
+			}
+			catch (Exception ex)
+			{
+				_logger.LogDebug($"Remove user {userEmail} from Auth failed: {ex.Message}");
+				throw new Exception("Remove user from Auth failed!");
+			}
+		}
+
+		public async Task SignOut()
 		{
 			throw new NotImplementedException();
 		}
-
-		
 	}
 }

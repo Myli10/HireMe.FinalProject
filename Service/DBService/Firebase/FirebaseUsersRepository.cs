@@ -28,6 +28,7 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 			{
 				string userId = await _authService.SignIn(userEmail, userPassword);
 				AppUser appUser = await GetUserByIdAsync(userId);
+				_appLogger.LogDebug($"FirebaseUsersRepository {userEmail} SignIn successfully");
 				return appUser;
 			}
 			catch (Exception ex)
@@ -46,6 +47,7 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 				string userId = await _authService.CreateAuth(appUser.UserEmail!, appUser.UserPassword!);
 				appUser.Id = userId;
 				await RegisterAppUser(appUser);
+				_appLogger.LogDebug($"FirebaseUsersRepository {appUser.UserEmail} SignUp successfully");
 				return userId;
 			}
 			catch (Exception ex)
@@ -57,9 +59,25 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 				throw new Exception("SignUp new user failed!");
 			}
 		}
-		public void DeleteAsync(AppUser appUser)
+		public async Task DeleteAsync(AppUser appUser)
 		{
-			throw new NotImplementedException();
+			try
+			{
+				//1 Delete user data from Firebase Auth module
+				await _authService.RemoveAuth(appUser.UserEmail!, appUser.UserPassword!);
+
+				//2 Delete user data from Realtime Database
+				await _firebaseClient!
+					.Child("users")
+					.Child(appUser.Id)
+					.DeleteAsync();
+				_appLogger.LogDebug($"FirebaseUsersRepository Delete User {appUser.UserEmail} successfully.");
+			}
+			catch (Exception ex)
+			{
+				_appLogger.LogDebug($"FirebaseUsersRepository Delete User {appUser.UserEmail} failed: {ex.Message}");
+				throw new Exception("Delete user failed!");
+			}
 		}
 		public List<AppUser> GetAllAsync()
 		{

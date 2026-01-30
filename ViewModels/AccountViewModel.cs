@@ -5,6 +5,7 @@ using FirebaseWorkout.Helper;
 using FirebaseWorkout.Model;
 using FirebaseWorkout.Service;
 using FirebaseWorkout.Service.DBService;
+using FirebaseWorkout.Service.DBService.Firebase;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -93,12 +94,15 @@ namespace FirebaseWorkout.ViewModels
 			{
 				try
 				{
-
+					IsBusy = true;
+					await _dbService.DeleteAsync(RecievedUser);
+					await Shell.Current.GoToAsync(".."); // Navigate back to the previous page
+					IsBusy = false;
 				}
 				catch (Exception ex)
 				{
-
-					
+					IsBusy = false;
+					await _alertService.ShowAlertAsync("KASATA", ex.Message, "OK");
 				}
 			}
 		}
@@ -106,6 +110,7 @@ namespace FirebaseWorkout.ViewModels
 		[RelayCommand]
 		private async Task Update()
 		{
+			//await Toast.Make($"Error deleting user in DB: {ex.Message}", ToastDuration.Short, 14).Show();
 			ErrorMessageIsVisible = false;
 			if (!Validate())
 			{

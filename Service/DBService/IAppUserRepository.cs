@@ -11,7 +11,7 @@ namespace FirebaseWorkout.Service.DBService
 	{
 		Task<string> CreateAsync(AppUser appUser);
 		Task UpdateAsync(AppUser appUser);
-		void DeleteAsync(AppUser appUser);
+		Task DeleteAsync(AppUser appUser);
 		Task<AppUser> SignInAsync(string userEmail, string userPassword);
 		Task<AppUser> GetUserByIdAsync(string userId);
 		List<AppUser> GetAllAsync();

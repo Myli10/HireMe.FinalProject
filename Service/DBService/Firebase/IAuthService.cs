@@ -10,6 +10,7 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 	{
 		Task<string> SignIn(string usreEmail, string userPassword);
 		Task<string> CreateAuth(string email, string password);
-		Task<bool> RemoveAuth(string userId);
+		Task RemoveAuth(string email, string password);
+		Task SignOut();
 	}
 }
