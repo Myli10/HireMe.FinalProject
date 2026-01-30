@@ -142,6 +142,11 @@ namespace FirebaseWorkout.ViewModels
 			try
 			{
 				newUser.Id = await _dbService!.CreateAsync(newUser);
+
+				//Set as admin
+				//await (_dbService as FirebaseUsersRepository)!.SetToAdmin(newUser.Id);
+				//newUser.IsAdmin = true;
+
 				IsBusy = false;
 
 				//Set CurrentUser

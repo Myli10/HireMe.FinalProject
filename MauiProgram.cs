@@ -41,9 +41,10 @@ namespace FirebaseWorkout
             builder.Services.AddTransient<AppShell>();
 			builder.Services.AddTransient<Views.SignInView>();
             builder.Services.AddSingleton<Views.SignUpView>();
-            builder.Services.AddSingleton<Views.MainPageView>();
+            builder.Services.AddTransient<Views.MainPageView>();
 			builder.Services.AddSingleton<Views.AdminView>();
 			builder.Services.AddSingleton<Views.UsersListView>();
+            builder.Services.AddSingleton<Views.AccountView>();
 			return builder;
         }
         public static MauiAppBuilder RegisterViewModels(this MauiAppBuilder builder)
@@ -55,6 +56,7 @@ namespace FirebaseWorkout
             builder.Services.AddTransient<ViewModels.MainPageViewModel>();
             builder.Services.AddTransient<ViewModels.AdminViewModel>();
 			builder.Services.AddTransient<ViewModels.UsersListViewModel>();
+            builder.Services.AddTransient<ViewModels.AccountViewModel>();
 			return builder;
         }
         public static MauiAppBuilder RegisterServices(this MauiAppBuilder builder)

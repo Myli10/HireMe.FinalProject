@@ -107,7 +107,7 @@ namespace FirebaseWorkout.ViewModels
 			try
 			{
 				var user = await _dbService.SignInAsync(UserEmail!, UserPassword!);
-
+				
 				IsBusy = false;
 
 				//Set CurrentUser

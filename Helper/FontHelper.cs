@@ -16,5 +16,6 @@ namespace FirebaseWorkout.Helper
 		public const string PERSON_ICON = "\ue7fd";
 		public const string FILTER_OFF_ICON = "\ueb32";
 		public const string FILTER_ON_ICON = "\uef4f";
+		public const string DELETE_USER_ICON = "\ue872";
 	}
 }

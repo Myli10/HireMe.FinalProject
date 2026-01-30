@@ -10,7 +10,7 @@ namespace FirebaseWorkout.Service.DBService
 	public interface IAppUserRepository
 	{
 		Task<string> CreateAsync(AppUser appUser);
-		void UpdateAsync(AppUser appUser);
+		Task UpdateAsync(AppUser appUser);
 		void DeleteAsync(AppUser appUser);
 		Task<AppUser> SignInAsync(string userEmail, string userPassword);
 		Task<AppUser> GetUserByIdAsync(string userId);

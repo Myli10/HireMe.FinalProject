@@ -3,7 +3,10 @@
     x:Class="FirebaseWorkout.Views.AccountView"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="AccountView">
+    xmlns:models="clr-namespace:FirebaseWorkout.Model"
+    xmlns:views="clr-namespace:FirebaseWorkout.ViewModels"
+    Title="AccountView"
+    x:DataType="views:AccountViewModel">
 
     <ContentPage.Background>
         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -12,89 +15,168 @@
         </LinearGradientBrush>
     </ContentPage.Background>
 
-    <Grid ColumnDefinitions="*,8*,*" RowDefinitions="1.5*,4*,*">
-
-        <!--  כותרת  -->
-        <HorizontalStackLayout
-            Grid.Column="1"
-            HorizontalOptions="Center"
-            VerticalOptions="Center">
-        
-            <Label
-                FontSize="24"
-                Text="Account Details"
-                TextColor="Wheat" />
-
-        </HorizontalStackLayout>
-        <VerticalStackLayout Grid.Row="1" Grid.Column="1">
-
-            <!--  שדה שם פרטי  -->
-            <Border
-                Margin="0,0,0,10"
-                Padding="10"
-                Stroke="#ccc"
-                StrokeShape="RoundRectangle 8"
-                StrokeThickness="1">
-
-                <Entry                   
-                    FontSize="18"
-                    Placeholder="First Name"
+    <Grid>
+        <!--<Grid ColumnDefinitions="*,8*,*" RowDefinitions="1.5*,4*,*">-->
+        <Grid ColumnDefinitions="0.1*,8*,0.1*" RowDefinitions=".8*,2.6*,5.5*,*">
+            <!--  Delete ImageButton  -->
+            <HorizontalStackLayout
+                IsVisible="{Binding IsDeleteButtonVisible}"
+                Grid.ColumnSpan="3"
+                Margin="0,10,20,0"
+                HorizontalOptions="End"
+                VerticalOptions="Center">
+                <Button
+                    Background="Transparent"
+                    HeightRequest="60"
+                    Command="{Binding DeleteCommand}"
+                    FontFamily="MaterialIcons"
+                    FontSize="40"
+                    Text="{Binding DeleteIcon}"
                     TextColor="Wheat" />
 
-            </Border>
-            <!--  שדה שם משפחה  -->
-            <Border
-                Margin="0,0,0,10"
-                Padding="10"
-                Stroke="#ccc"
-                StrokeShape="RoundRectangle 8"
-                StrokeThickness="1">
+            </HorizontalStackLayout>
 
-                <Entry                  
+            <!--  User Image  -->
+            <StackLayout
+                Grid.Row="1"
+                Grid.Column="1"
+                Margin="0,10,0,0"
+                VerticalOptions="Start">
+
+                <Border
+                    Background="Transparent"
+                    HeightRequest="120"
+                    HorizontalOptions="Center"
+                    Stroke="#ccc"
+                    StrokeThickness="1"
+                    VerticalOptions="Center"
+                    WidthRequest="120">
+
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="60" />
+                    </Border.StrokeShape>
+
+                    <ImageButton
+                        Aspect="Fill"
+                        Command="{Binding GetUserImageCommand}"
+                        HeightRequest="120"
+                        Source="{Binding UserImageSource, TargetNullValue='shifu.png'}" />
+                </Border>
+            </StackLayout>
+
+            <!--  User Fields  -->
+            <VerticalStackLayout
+                Grid.Row="2"
+                Grid.Column="1"
+                Margin="20,0,20,0">
+
+                <!--  שדה שם פרטי  -->
+                <Border
+                    Margin="0,0,0,10"
+                    Padding="10"
+                    HeightRequest="60"
+                    Stroke="#ccc"
+                    StrokeShape="RoundRectangle 8"
+                    StrokeThickness="1">
+
+                    <Entry
+                        FontSize="15"
+                        Placeholder="First Name"
+                        Text="{Binding FirstName}"
+                        TextColor="Wheat" />
+
+                </Border>
+                <!--  שדה שם משפחה  -->
+                <Border
+                    Margin="0,0,0,10"
+                    Padding="10"
+                    HeightRequest="60"
+                    Stroke="#ccc"
+                    StrokeShape="RoundRectangle 8"
+                    StrokeThickness="1">
+
+                    <Entry
+                        FontSize="15"
+                        Placeholder="Last Name"
+                        Text="{Binding LastName}"
+                        TextColor="Wheat" />
+
+                </Border>
+                <!--  שדה דואל  -->
+                <Border
+                    Margin="0,0,0,10"
+                    Padding="10"
+                    HeightRequest="60"
+                    Stroke="#ccc"
+                    StrokeShape="RoundRectangle 8"
+                    StrokeThickness="1">
+
+                    <Entry
+                        FontSize="15"
+                        Keyboard="Email"
+                        Placeholder="Email"
+                        IsEnabled="False"
+                        Text="{Binding UserEmail}"
+                        TextColor="Gray" />
+
+                </Border>
+                <!--  שדה מספר נייד  -->
+                <Border
+                    Margin="0,0,0,10"
+                    Padding="10"
+                    HeightRequest="60"
+                    Stroke="#ccc"
+                    StrokeShape="RoundRectangle 8"
+                    StrokeThickness="1">
+
+                    <Entry
+                        FontSize="15"
+                        Keyboard="Telephone"
+                        Placeholder="Mobile"
+                        Text="{Binding UserMobile}"
+                        TextColor="Wheat" />
+
+                </Border>
+
+                
+                <VerticalStackLayout Grid.Row="4" />
+
+                <!--  Error Message  -->
+                <Label
+                    Margin="30,0,0,10"
+                    IsVisible="{Binding ErrorMessageIsVisible}"
+                    Text="{Binding ErrorMessage}"
+                    TextColor="#ff4dd2" />
+
+                <!--  כפתור עדכון  -->
+                <Button
+                    Margin="0,10,0,0"
+                    Command="{Binding UpdateCommand}"
+                    CornerRadius="8"
                     FontSize="18"
-                    Placeholder="Last Name"
-                    TextColor="Wheat" />
+                    HeightRequest="50"
+                    Text="Update" />
 
-            </Border>
-            <!--  שדה דואל  -->
-            <Border
-                Margin="0,0,0,10"
-                Padding="10"
-                Stroke="#ccc"
-                StrokeShape="RoundRectangle 8"
-                StrokeThickness="1">
+            </VerticalStackLayout>
+        </Grid>
 
-                <Entry                   
-                    FontSize="18"
-                    Keyboard="Email"
-                    Placeholder="Email"
-                    TextColor="Wheat" />
+        <!--  מסך טעינה  -->
+        <Grid
+            HorizontalOptions="Fill"
+            IsVisible="{Binding IsBusy}"
+            VerticalOptions="Fill">
 
-            </Border>
-            <!--  שדה מספר נייד  -->
-            <Border
-                Margin="0,0,0,10"
-                Padding="10"
-                Stroke="#ccc"
-                StrokeShape="RoundRectangle 8"
-                StrokeThickness="1">
+            <BoxView
+                BackgroundColor="LightBlue"
+                HorizontalOptions="Fill"
+                Opacity="0.7"
+                VerticalOptions="Fill" />
 
-                <Entry                   
-                    FontSize="18"
-                    Keyboard="Telephone"
-                    Placeholder="Mobile"
-                    TextColor="Wheat" />
-
-            </Border>
-            <!--  כפתור כניסה  -->
-            <Button
-                CornerRadius="8"
-                FontSize="20"
-                HeightRequest="70"
-                Text="Update"
-                TextColor="White" />
-            
-        </VerticalStackLayout>
+            <ActivityIndicator
+                IsRunning="True"
+                WidthRequest="100"
+                Color="Beige" />
+        </Grid>
     </Grid>
 
 </ContentPage>

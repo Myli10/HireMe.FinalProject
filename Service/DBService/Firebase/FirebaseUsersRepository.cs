@@ -1,4 +1,5 @@
-﻿using Firebase.Database;
+﻿using Firebase.Auth;
+using Firebase.Database;
 using Firebase.Database.Query;
 using Firebase.Database.Streaming;
 using FirebaseWorkout.Model;
@@ -129,9 +130,25 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 			//	userMessage = "הנתיב בבסיס הנתונים לא נמצא.";
 			//}
 		}
-		public void UpdateAsync(AppUser appUser)
+		public async Task UpdateAsync(AppUser appUser)
 		{
-			throw new NotImplementedException();
+			try
+			{
+				await _firebaseClient!
+					.Child("users")
+					.Child(appUser.Id)
+					.PatchAsync(new { FirstName = appUser.FirstName,
+									  LastName = appUser.LastName,									  
+									  UserMobile = appUser.UserMobile
+					}); 
+
+				_appLogger.LogDebug($"Update user {appUser.UserEmail} detailes successfully.");
+			}
+			catch (Exception ex)
+			{
+				_appLogger.LogDebug($"Error updating user details: {ex.Message}");
+				throw new Exception("Update failed!");
+			}
 		}
 		public async Task RegisterAppUser(AppUser appUser)
 		{
@@ -147,6 +164,7 @@ namespace FirebaseWorkout.Service.DBService.Firebase
 				   LastName = appUser.LastName,
 				   UserEmail = appUser.UserEmail,
 				   UserPassword = appUser.UserPassword,
+				   UserMobile = appUser.UserMobile,
 				   RegDate = appUser.RegDate,
 				   UBDate = appUser.UBDate,
 				   IsAdmin = appUser.IsAdmin
